@@ -1,0 +1,54 @@
+name: Build iPhone IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios.yml']
+permissions:
+  contents: write
+jobs:
+  ipa:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Make the app project
+        run: |
+          mkdir app && cd app
+          npm init -y >/dev/null
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6 @capacitor/assets@3
+          mkdir www && cp ../index.html ../privacy.html ../ads-policy.html ../terms.html www/
+          cp -r ../assets ./assets
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.blastleague.game",
+            "appName": "Blast League",
+            "webDir": "www",
+            "server": {
+              "url": "https://muhammadarslantk-alt.github.io/block-buster/",
+              "allowNavigation": ["muhammadarslantk-alt.github.io", "pay.ziina.com", "*.ziina.com"]
+            },
+            "ios": { "backgroundColor": "#2a1466" }
+          }
+          JSON
+          npx cap add ios
+          npx capacitor-assets generate --ios --iconBackgroundColor '#1a0a4a' --splashBackgroundColor '#1a0a4a'
+          npx cap sync ios
+      - name: Build unsigned IPA
+        run: |
+          cd app/ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr ../../../BlastLeague.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: BlastLeague-ipa, path: BlastLeague.ipa }
+      - name: Publish the IPA as a download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ipa-${{ github.run_number }}
+          name: Blast League iPhone IPA ${{ github.run_number }}
+          body: Unsigned iPhone app. Install with Sideloadly or AltStore using your Apple ID.
+          files: BlastLeague.ipa
