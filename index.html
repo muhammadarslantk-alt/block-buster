@@ -1252,7 +1252,7 @@ function renderPlans() {
   $('pl-buy').textContent = prem && S.plan.kind === planPick && planPick !== 'prize' ? 'Extend ' + PLANS[planPick].name + ' · ' + PLANS[planPick].price : 'Start ' + PLANS[planPick].name + ' · ' + PLANS[planPick].price;
   $('pl-free').textContent = 'Keep playing free';
 }
-function openPlans() { $('pl-pid').textContent = 'Your Player ID: ' + S.pid + ' (send it with your Ziina receipt)'; planPick = isPremium() && S.plan.kind !== 'prize' ? S.plan.kind : planPick; renderPlans(); $('ov-plans').hidden = false; sfx('tap'); }
+function openPlans() { $('pl-pid').textContent = 'Premium turns on by itself after you pay.'; planPick = isPremium() && S.plan.kind !== 'prize' ? S.plan.kind : planPick; renderPlans(); $('ov-plans').hidden = false; sfx('tap'); }
 document.querySelectorAll('.plan-opt').forEach(b => b.onclick = () => { planPick = b.dataset.plan; renderPlans(); sfx('tap'); });
 async function payFn(body) {
   const r = await fetch(SB_URL + '/functions/v1/ziina-pay', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
