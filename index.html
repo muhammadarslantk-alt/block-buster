@@ -607,14 +607,16 @@ function applyTheme() { const b = BGS[S.set.theme] || BGS.Candy, st = document.d
 const CG = { on: false, lastMid: 0 };
 const cgSDK = () => window.CrazyGames && window.CrazyGames.SDK;
 async function cgInit() {
+  if (await pgInit()) return;
   const sdk = cgSDK(); if (!sdk) return;
   try { await sdk.init(); } catch (e) { return; }
   if (sdk.environment !== 'crazygames' && !/[?&]cg=1/.test(location.search)) return;
   CG.on = true; document.documentElement.classList.add('cg');
   try { sdk.game.loadingStop(); } catch (e) {}
 }
-function cgCall(fn) { if (!CG.on) return; try { cgSDK().game[fn](); } catch (e) {} }
+function cgCall(fn) { if (PG.on) { if (fn === 'gameplayStart') pgMsg('level_resumed'); else if (fn === 'gameplayStop') pgMsg('level_paused'); return; } if (!CG.on) return; try { cgSDK().game[fn](); } catch (e) {} }
 function cgAd(kind, done, fail) {
+  if (PG.on) return pgAd(kind === 'midgame' ? 'interstitial' : 'rewarded', done, fail);
   const sdk = cgSDK(); if (!CG.on || !sdk) return false;
   const back = () => { adMute = false; if (!$('game').hidden) music(true); };
   try {
@@ -626,7 +628,41 @@ function cgAd(kind, done, fail) {
   } catch (e) { back(); if (fail) fail(e); }
   return true;
 }
-function cgMidgame() { if (CG.on && Date.now() - CG.lastMid > 3 * 60 * 1000) cgAd('midgame'); }
+// ---------- Playgama platform (Bridge SDK) ----------
+const PG = { on: false };
+async function pgInit() {
+  if (!window.PG_BUILD || !window.bridge) return false;
+  try { await bridge.initialize(); } catch (e) { return false; }
+  PG.on = true; CG.on = true; document.documentElement.classList.add('cg');
+  try {
+    if (bridge.platform.isAudioEnabled === false) adMute = true;
+    bridge.platform.on(bridge.EVENT_NAME.AUDIO_STATE_CHANGED, on => { adMute = !on; if (!on) music(false); else if (!$('game').hidden) music(true); });
+    bridge.platform.on(bridge.EVENT_NAME.PAUSE_STATE_CHANGED, p => { if (p) { music(false); pauseStreak(); } else { resumeStreak(); if (!$('game').hidden && !adMute) music(true); } });
+    const lang = String(bridge.platform.language || '').slice(0, 2); if (!S.set.lang && (lang === 'ur' || lang === 'ar')) setLang(lang);
+    if (!bridge.advertisement.isRewardedSupported) document.querySelectorAll('#h-ad,#stuck-video,#stuck-clear').forEach(e => e.classList.add('cg-hide'));
+    bridge.platform.sendMessage('game_ready');
+  } catch (e) {}
+  return true;
+}
+function pgMsg(m) { if (PG.on) try { bridge.platform.sendMessage(m); } catch (e) {} }
+function pgAd(kind, done, fail) {
+  let got = false, finished = false;
+  const back = () => { adMute = false; if (!$('game').hidden) music(true); };
+  const ev = kind === 'rewarded' ? bridge.EVENT_NAME.REWARDED_STATE_CHANGED : bridge.EVENT_NAME.INTERSTITIAL_STATE_CHANGED;
+  const h = st => {
+    if (finished) return;
+    if (st === 'opened') { adMute = true; music(false); }
+    else if (st === 'rewarded') got = true;
+    else if (st === 'closed' || st === 'failed') {
+      finished = true; try { bridge.advertisement.off(ev, h); } catch (e) {} back();
+      if (kind === 'rewarded') { if (got && done) done(); else if (fail) fail(); } else if (done) done();
+    }
+  };
+  try { bridge.advertisement.on(ev, h); if (kind === 'rewarded') bridge.advertisement.showRewarded(); else bridge.advertisement.showInterstitial(); }
+  catch (e) { back(); if (fail) fail(e); }
+  return true;
+}
+function cgMidgame() { if (PG.on) { cgAd('midgame'); return; } if (CG.on && Date.now() - CG.lastMid > 3 * 60 * 1000) cgAd('midgame'); }
 function show(id) {
   if (id === 'game') cgCall('gameplayStart'); else if (!$('game').hidden) cgCall('gameplayStop');
   ['home', 'game', 'settings'].forEach(s => { $(s).hidden = s !== id; });
@@ -772,7 +808,7 @@ function prefillHard() {
   }
 }
 function newGame() {
-  cgCall('gameplayStart');
+  cgCall('gameplayStart'); pgMsg('level_started');
   S.stats.games++; S.runLines = 0; S.runX2 = false; S.usedClear = false; S.bestShown = false; sfx('restart');
   if (S.mode !== 'hard') S.hardPlus = false; renderModeBadge();
   setGameBg(0);
@@ -840,7 +876,7 @@ function checkStuck() {
 }
 function finishRun() { if (S.score > S.best) S.best = S.score; submitScore(S.score * (S.runX2 ? 2 : 1)); over = true; S.combo = 0; save(); }
 function endGame() {
-  cgCall('gameplayStop'); setTimeout(cgMidgame, 900);
+  pgMsg('level_failed'); cgCall('gameplayStop'); setTimeout(cgMidgame, 900);
   over = true; busy = true; mode = null; renderBoosters();
   const isBest = S.score > S.best; if (isBest) S.best = S.score; submitScore(S.score * (S.runX2 ? 2 : 1));
   $('o-score').textContent = S.score.toLocaleString();
