@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Blast League · Payment setup</title>
+<style>body{margin:0;background:#1a0a4a;color:#E9E4FF;font:16px/1.5 system-ui,sans-serif}main{max-width:460px;margin:0 auto;padding:28px 20px}
+h1{color:#FFD60A;font-size:24px}label{display:block;margin:16px 0 6px;font-weight:600}input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid #4a2aa8;background:#2a1466;color:#fff;font-size:16px}
+button{margin-top:20px;width:100%;padding:16px;border:0;border-radius:14px;background:#FFD60A;color:#1a0a4a;font-size:18px;font-weight:800}button:disabled{opacity:.5}
+#msg{margin-top:16px;padding:12px;border-radius:12px;display:none}.ok{background:#14513a;color:#7dffc6}.err{background:#5a1630;color:#ffb3c9}small{color:#a99be0}</style></head>
+<body><main><h1>Ziina payment setup</h1>
+<p>Paste your <b>Ziina API key</b> here once. It goes straight to your game server and is never shown again.</p>
+<form id="f" autocomplete="off">
+<label for="code">Setup code</label><input id="code" required placeholder="XXXX-XXXX-XXXX" autocapitalize="characters">
+<label for="key">Ziina API key</label><input id="key" type="password" required placeholder="Paste your new key">
+<small>Get it at ziina.com/business/connect → "Other builder or custom".</small>
+<button id="go">Save key</button></form><div id="msg"></div></main>
+<script>
+const URL_FN='https://kohpovsbprweiihfswul.supabase.co/functions/v1/ziina-setup', APIKEY='sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9';
+const show=(t,ok)=>{const m=document.getElementById('msg');m.textContent=t;m.className=ok?'ok':'err';m.style.display='block'};
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const b=document.getElementById('go');b.disabled=true;b.textContent='Saving...';
+ try{const r=await fetch(URL_FN,{method:'POST',headers:{apikey:APIKEY,'Content-Type':'application/json'},body:JSON.stringify({code:document.getElementById('code').value,key:document.getElementById('key').value})});
+  const d=await r.json().catch(()=>({}));document.getElementById('key').value='';
+  if(d.ok){show('Saved! Ziina payments are now on in Blast League.',true);b.textContent='Done';return}
+  show(d.error==='bad_code'?'That setup code is wrong or already used.':d.error==='bad_key'?'Ziina did not accept this key. Please make a new key and try again.':'Something went wrong. Please try again.',false);
+ }catch(err){show('No connection. Please try again.',false)}
+ b.disabled=false;b.textContent='Save key'};
+</script></body></html>
