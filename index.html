@@ -1252,11 +1252,47 @@ function renderPlans() {
 }
 function openPlans() { $('pl-pid').textContent = 'Your Player ID: ' + S.pid + ' (send it with your Ziina receipt)'; planPick = isPremium() && S.plan.kind !== 'prize' ? S.plan.kind : planPick; renderPlans(); $('ov-plans').hidden = false; sfx('tap'); }
 document.querySelectorAll('.plan-opt').forEach(b => b.onclick = () => { planPick = b.dataset.plan; renderPlans(); sfx('tap'); });
-$('pl-buy').onclick = () => {
-  const pl = PLANS[planPick]; if (!pl || !pl.link) return;
-  window.open(pl.link, '_blank', 'noopener');
-  sfx('tap'); toast('Ziina opened. After paying, send us your receipt and Player ID ' + S.pid + ' to turn on Premium.');
+async function payFn(body) {
+  const r = await fetch(SB_URL + '/functions/v1/ziina-pay', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.error || 'http_' + r.status); e.code = d.error; throw e; } return d;
+}
+$('pl-buy').onclick = async () => {
+  const pl = PLANS[planPick]; if (!pl) return;
+  const btn = $('pl-buy'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Opening Ziina...'; sfx('tap');
+  try {
+    const d = await payFn({ action: 'create', plan: planPick });
+    try { localStorage.setItem('blastleague.pay', JSON.stringify({ order: d.order, secret: d.secret, plan: planPick, t: Date.now() })); } catch (e) {}
+    location.href = d.url;
+  } catch (e) {
+    btn.disabled = false; btn.textContent = old;
+    if (pl.link) { window.open(pl.link, '_blank', 'noopener'); toast('Ziina opened. Send your receipt and Player ID ' + S.pid + ' to turn on Premium.'); }
+    else toast('Payment is not available right now. Please try again later');
+  }
 };
+function premiumOn(plan, days) {
+  const base = isPremium() ? S.plan.until : Date.now();
+  S.plan = { kind: plan, until: base + days * 864e5 }; save(); renderPlan();
+  $('ov-plans').hidden = true; sfx('gift'); rain(80); vib([20, 30, 20]);
+  $('win-where').textContent = 'Thank you!'; $('win-what').textContent = PLANS[plan].name + ' Premium is on';
+  $('win-note').textContent = 'No ads until ' + new Date(S.plan.until).toLocaleDateString() + '. Enjoy!';
+  $('win-ok').textContent = 'Play'; $('ov-win').hidden = false;
+}
+async function checkPayment() {
+  let pend = null; try { pend = JSON.parse(localStorage.getItem('blastleague.pay') || 'null'); } catch (e) {}
+  const q = new URLSearchParams(location.search), order = q.get('order');
+  if (order) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  if (!pend || (order && order !== pend.order)) return;
+  if (q.get('cancel') || q.get('fail')) { localStorage.removeItem('blastleague.pay'); toast(q.get('fail') ? 'Payment failed. No money was taken' : 'Payment cancelled'); return; }
+  for (let i = 0; i < 6; i++) {
+    let d; try { d = await payFn({ action: 'verify', order: pend.order, secret: pend.secret }); } catch (e) { if (e.code === 'not_found') { localStorage.removeItem('blastleague.pay'); return; } }
+    if (d && d.status === 'paid') { localStorage.removeItem('blastleague.pay'); premiumOn(d.plan, d.days); return; }
+    if (d && (d.status === 'already_credited' || d.status === 'failed' || d.status === 'canceled')) { localStorage.removeItem('blastleague.pay'); return; }
+    if (!order) return;
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  if (Date.now() - (pend.t || 0) > 864e5) localStorage.removeItem('blastleague.pay');
+  toast('We are still waiting for Ziina to confirm your payment. Reopen the game in a minute.');
+}
 $('pl-free').onclick = () => { $('ov-plans').hidden = true; };
 $('ov-plans').addEventListener('click', e => { if (e.target.id === 'ov-plans') $('ov-plans').hidden = true; });
 $('h-plan').onclick = () => openPlans();
@@ -1820,7 +1856,7 @@ function showWin() {
   $('win-note').textContent = 'No ads for ' + z.days + (z.days === 1 ? ' day' : ' days') + '. Keep playing to win again!';
   $('ov-win').hidden = false; sfx('fanfare'); rain(80);
 }
-$('win-ok').onclick = () => { $('ov-win').hidden = true; sfx('gift'); toast('Premium is on. No ads!'); setTimeout(showWin, 300); };
+$('win-ok').onclick = () => { $('win-ok').textContent = 'Claim prize'; $('ov-win').hidden = true; sfx('gift'); toast('Premium is on. No ads!'); setTimeout(showWin, 300); };
 setTimeout(() => claimPrizes(), 2500);
 async function renderLgBoard() {
   if ($('prz-left')) $('prz-left').textContent = prizeLeft();
@@ -1909,6 +1945,7 @@ function start(hotData) {
   if (g && g.grid && g.pieces) { S.grid = g.grid; S.pieces = g.pieces; S.score = g.score || 0; S.combo = g.combo || 0; S.miss = g.miss || 0; S.streakLeft = g.streakLeft || 0; S.mode = g.mode || 'medium'; S.hardPlus = !!g.hardPlus; S.runX2 = !!g.runX2; S.usedClear = !!g.usedClear; S.bestShown = !!g.bestShown; S.runLines = g.runLines || 0; over = false; }
   else { S.grid = emptyGrid(); S.pieces = [null, null, null]; over = true; }
   setTimeout(() => ensureThree().catch(() => {}), 1500);
+  setTimeout(checkPayment, 800);
   renderModeBadge();
   setLang(S.set.lang || ((navigator.language || '').slice(0, 2) === 'ur' ? 'ur' : (navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en'));
   applyTheme(); setScore(S.score); setGameBg(Math.floor(S.score / 1000)); renderLogo(); renderBoard(); renderBoosters(); show('home');
