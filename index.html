@@ -17,6 +17,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>if (/crazygames\./.test(location.hostname) || /[?&]cg=1/.test(location.search)) document.write('<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"><\/script>');</script>
 </head>
 <body>
 
@@ -209,8 +210,8 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
   <button class="sec" id="s-how" style="--oc:#2EE59D;width:100%;margin:0;height:54px;font-size:18px">How to play (watch the demo)</button>
   <div class="label" style="margin:4px 4px -4px">LANGUAGE</div>
   <div class="card"><div class="lang-g"><button class="lang-b notr" data-l="en">English</button><button class="lang-b notr" data-l="ur">اردو</button><button class="lang-b notr" data-l="ar">العربية</button></div></div>
-  <div class="label" style="margin:4px 4px -4px">PLAN</div>
-  <div class="card" style="display:flex;align-items:center;gap:14px">
+  <div class="label cg-hide" style="margin:4px 4px -4px">PLAN</div>
+  <div class="card cg-hide" style="display:flex;align-items:center;gap:14px">
     <span class="crown-dot"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span>
     <div style="flex:1;min-width:0"><div id="sp-plan" style="font-size:19px;font-weight:700">Free</div><div id="sp-plan-sub" style="color:var(--muted);font-size:14px"></div></div>
     <button class="sec" id="sp-plans" style="--oc:#FFD60A;width:auto;flex:none;margin:0;height:42px;padding:0 16px;font-size:16px">Plans</button>
@@ -371,6 +372,7 @@ input{user-select:text;-webkit-user-select:text}
 .lang-b[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 html[lang=ur] body,html[lang=ar] body{font-family:'Fredoka','Noto Sans Arabic',system-ui,sans-serif}
 .doc{text-align:left;max-height:60vh;overflow-y:auto;font-size:14px;line-height:1.5;color:#E9E4FF}.doc h3{margin:12px 0 4px;font-size:16px;color:#fff}
+html.cg #h-plan,html.cg .prz,html.cg #br-pro,html.cg .cg-hide{display:none!important}
 .danger-card{border:2px solid rgba(255,107,107,.45)}
 .crown-dot{width:48px;height:48px;border-radius:24px;background:linear-gradient(180deg,#FFE347,#FFB800);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 0 #C98A00}
 #br-go:disabled{opacity:.55;filter:grayscale(.4)}
@@ -598,7 +600,32 @@ const BGS = { Candy: ['#3a1a86', '#2a1466', '#1d0f4d'], Neon: ['#1b1f4a', '#0e11
 function applyTheme() { const b = BGS[S.set.theme] || BGS.Candy, st = document.documentElement.style; st.setProperty('--bg1', b[0]); st.setProperty('--bg2', b[1]); st.setProperty('--bg3', b[2]); }
 
 // ---------- screens ----------
+// ---------- CrazyGames platform ----------
+const CG = { on: false, lastMid: 0 };
+const cgSDK = () => window.CrazyGames && window.CrazyGames.SDK;
+async function cgInit() {
+  const sdk = cgSDK(); if (!sdk) return;
+  try { await sdk.init(); } catch (e) { return; }
+  if (sdk.environment !== 'crazygames' && !/[?&]cg=1/.test(location.search)) return;
+  CG.on = true; document.documentElement.classList.add('cg');
+  try { sdk.game.loadingStop(); } catch (e) {}
+}
+function cgCall(fn) { if (!CG.on) return; try { cgSDK().game[fn](); } catch (e) {} }
+function cgAd(kind, done, fail) {
+  const sdk = cgSDK(); if (!CG.on || !sdk) return false;
+  const back = () => { adMute = false; if (!$('game').hidden) music(true); };
+  try {
+    sdk.ad.requestAd(kind, {
+      adStarted: () => { adMute = true; music(false); },
+      adFinished: () => { back(); if (kind === 'midgame') CG.lastMid = Date.now(); if (done) done(); },
+      adError: e => { back(); if (fail) fail(e); }
+    });
+  } catch (e) { back(); if (fail) fail(e); }
+  return true;
+}
+function cgMidgame() { if (CG.on && Date.now() - CG.lastMid > 3 * 60 * 1000) cgAd('midgame'); }
 function show(id) {
+  if (id === 'game') cgCall('gameplayStart'); else if (!$('game').hidden) cgCall('gameplayStop');
   ['home', 'game', 'settings'].forEach(s => { $(s).hidden = s !== id; });
   if (id === 'game') layout();
   if (id === 'home') renderHome();
@@ -703,6 +730,7 @@ function setScore(v, bump) {
   if (bump && !S.bestShown && S.best > 0 && v > S.best && !over) { S.bestShown = true; setTimeout(newBestFx, Math.floor(v / 1000) > Math.floor(old / 1000) ? 1300 : 250); }
 }
 function newBestFx() {
+  cgCall('happytime');
   if ($('game').hidden) return;
   word('New best!', 5); sfx('best'); vib([20, 30, 20, 30, 60]);
   const r = $('g-best').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, '#FFD60A', 26, 420); burst(r.left + r.width / 2, r.top + r.height / 2, '#FF9F1C', 16, 380);
@@ -741,6 +769,7 @@ function prefillHard() {
   }
 }
 function newGame() {
+  cgCall('gameplayStart');
   S.stats.games++; S.runLines = 0; S.runX2 = false; S.usedClear = false; S.bestShown = false; sfx('restart');
   if (S.mode !== 'hard') S.hardPlus = false; renderModeBadge();
   setGameBg(0);
@@ -804,10 +833,11 @@ function checkStuck() {
   $('stuck-clear').hidden = !!S.usedClear; $('stuck-video').style.marginTop = S.usedClear ? '18px' : '12px';
   $('stuck-clear-sub').textContent = isPremium() ? 'Premium: no video. Keep your score.' : 'Watch 1 video. Keep your score.';
   $('stuck-info').textContent = 'Score ' + S.score.toLocaleString() + '  ·  Best ' + Math.max(S.best, S.score).toLocaleString();
-  $('ov-stuck').hidden = false; sfx('stuck');
+  $('ov-stuck').hidden = false; sfx('stuck'); cgCall('gameplayStop');
 }
 function finishRun() { if (S.score > S.best) S.best = S.score; submitScore(S.score * (S.runX2 ? 2 : 1)); over = true; S.combo = 0; save(); }
 function endGame() {
+  cgCall('gameplayStop'); setTimeout(cgMidgame, 900);
   over = true; busy = true; mode = null; renderBoosters();
   const isBest = S.score > S.best; if (isBest) S.best = S.score; submitScore(S.score * (S.runX2 ? 2 : 1));
   $('o-score').textContent = S.score.toLocaleString();
@@ -1007,8 +1037,9 @@ function unlockAudio() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
   if (ac.state === 'suspended') ac.resume().catch(() => {});
 }
+let adMute = false;
 function tone(f, d, o = {}) {
-  if (!ac) return;
+  if (!ac || adMute) return;
   const t = ac.currentTime + (o.delay || 0), osc = ac.createOscillator(), g = ac.createGain();
   osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
   if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + d);
@@ -1016,7 +1047,7 @@ function tone(f, d, o = {}) {
   osc.connect(g).connect(o.dest || ac.destination); osc.start(t); osc.stop(t + d + 0.05);
 }
 function noise(d, o = {}) {
-  if (!ac) return;
+  if (!ac || adMute) return;
   const t = ac.currentTime + (o.delay || 0), len = Math.floor(ac.sampleRate * d), buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
   for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
   const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
@@ -1087,8 +1118,8 @@ $('gift-claim').onclick = () => {
   const r = $('gift-claim').getBoundingClientRect(); burst(r.left + r.width / 2, r.top, '#FFD60A', 30, 500); burst(r.left + r.width / 2, r.top, '#FF4D8D', 20, 450);
   $('ov-gift').hidden = true; renderHome(); renderBoosters(); toast('+3 Hammers, +2 Bombs, +1 Hand');
 };
-$('g-pause').onclick = () => { if (drag || busy) return; setMode(null); pauseStreak(); $('ov-pause').hidden = false; music(false); };
-$('p-resume').onclick = () => { $('ov-pause').hidden = true; resumeStreak(); music(true); };
+$('g-pause').onclick = () => { if (drag || busy) return; cgCall('gameplayStop'); setMode(null); pauseStreak(); $('ov-pause').hidden = false; music(false); };
+$('p-resume').onclick = () => { cgCall('gameplayStart'); $('ov-pause').hidden = true; resumeStreak(); music(true); };
 $('p-restart').onclick = () => { $('ov-pause').hidden = true; askMode(m => { finishRun(); S.mode = m; newGame(); }); music(true); };
 $('p-home').onclick = () => { $('ov-pause').hidden = true; save(); show('home'); };
 $('stuck-use').onclick = () => { $('ov-stuck').hidden = true; toast('Pick a booster below'); };
@@ -1096,6 +1127,7 @@ $('stuck-restart').onclick = () => askMode(m => { $('ov-stuck').hidden = true; f
 $('stuck-home').onclick = () => { $('ov-stuck').hidden = true; finishRun(); show('home'); };
 function secondChance() {
   if (S.usedClear || over) return;
+  cgCall('gameplayStart');
   S.usedClear = true; busy = true;
   cellEls.forEach((e, i) => { if (S.grid[Math.floor(i / SIZE)][i % SIZE]) { e.style.animationDelay = (Math.random() * 0.25).toFixed(2) + 's'; e.classList.add('pop'); } });
   sfx('sweep'); vib([20, 40, 20]);
@@ -1198,7 +1230,7 @@ const PLANS = { prize: { name: 'League prize', days: 0, price: '' }, week: { nam
 const AD_EVERY = 10 * 60 * 1000, FREE_DAY = 24 * 60 * 60 * 1000;
 const isPremium = () => !!(S.plan && S.plan.until > Date.now());
 const freeDayLeft = () => Math.max(0, (S.firstSeen || Date.now()) + FREE_DAY - Date.now());
-const adsOn = () => !isPremium() && freeDayLeft() <= 0;
+const adsOn = () => !CG.on && !isPremium() && freeDayLeft() <= 0;
 function fmtLeft(ms) { const t = Math.max(1, Math.ceil(ms / 6e4)), h = Math.floor(t / 60), m = t % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + 'm'; }
 function renderPlan() {
   const pill = $('h-plan'), prem = isPremium(), fd = freeDayLeft();
@@ -1771,6 +1803,7 @@ function prizeLeft() {
 }
 let winQ = [];
 async function claimPrizes() {
+  if (CG.on) return;
   const pr = S.profile; if (!pr || !pr.id) return;
   let got; try { got = await rpc('claim_prizes', { p_id: pr.id, p_token: pr.token }); } catch (e) { return; }
   if (!Array.isArray(got) || !got.length) return;
@@ -1817,6 +1850,7 @@ function showPhase(ph) {
 }
 function hideAd() { const ov = $('ov-ad'); ov.style.display = ''; ov.hidden = true; }
 function watchAd(after, noBox) {
+  if (CG.on) { cgAd('rewarded', () => { if (noBox) after(); else openBox(after); }, () => toast('No video right now. Please try again soon')); return; }
   if (isPremium()) { if (noBox) after(); else openBox(after); return; }
   adNoBox = !!noBox;
   adAfter = after; $('ad-title').textContent = adNoBox ? 'Clear the board' : 'Mystery box!';
@@ -1870,6 +1904,7 @@ $('how-ok').onclick = () => { $('ov-how').hidden = true; };
 
 // ---------- start ----------
 function start(hotData) {
+  cgInit();
   const st = loadStore();
   S.best = st.best || 0; S.boost = Object.assign({ hammer: 0, bomb: 0, hand: 0 }, st.boost); S.lastGift = st.lastGift || '';
   S.set = Object.assign(S.set, st.set); S.profile = st.profile || null; S.week = st.week || null; S.daily = st.daily || null; S.plan = st.plan || null; S.photo = typeof st.photo === 'string' && st.photo.startsWith('data:image/') ? st.photo : null; S.firstSeen = st.firstSeen || Date.now(); S.playMs = st.playMs || 0; S.stats = Object.assign({ lines: 0, games: 0 }, st.stats); S.pid = st.pid || ('BB-' + Math.random().toString(36).slice(2, 8).toUpperCase());
