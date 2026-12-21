@@ -495,11 +495,12 @@ html.cg #h-plan,html.cg .prz,html.cg #br-pro,html.cg .cg-hide{display:none!impor
     <div class="perk"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a1466" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Play as long as you want</div>
     <div class="perk"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a1466" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Booster rewards with no video</div>
   </div>
-  <button class="plan-opt" data-plan="week"><span class="pn"><b>Weekly</b><small>Renews every week</small></span><span class="pr">$0.99</span></button>
-  <button class="plan-opt" data-plan="month"><span class="pn"><b>Monthly</b><span class="ptag">POPULAR</span><small>Renews every month</small></span><span class="pr">$2.99</span></button>
-  <button class="plan-opt" data-plan="year"><span class="pn"><b>Yearly</b><span class="ptag" style="background:#FFD60A">BEST VALUE</span><small>Only $1.67 a month</small></span><span class="pr">$19.99</span></button>
+  <button class="plan-opt" data-plan="week"><span class="pn"><b>Weekly</b><small>Renews every week</small></span><span class="pr">3.99 AED</span></button>
+  <button class="plan-opt" data-plan="month"><span class="pn"><b>Monthly</b><span class="ptag">POPULAR</span><small>Renews every month</small></span><span class="pr">10.99 AED</span></button>
+  <button class="plan-opt" data-plan="year"><span class="pn"><b>Yearly</b><span class="ptag" style="background:#FFD60A">BEST VALUE</span><small>Only 5.83 AED a month</small></span><span class="pr">69.99 AED</span></button>
   <button class="big" id="pl-buy" style="width:100%;margin-top:16px;height:60px;font-size:21px">Start Premium</button>
-  <div style="font-size:12px;color:#FFD60A;margin-top:8px;font-weight:600">TEST MODE: no money is taken. Real payments come later.</div>
+  <div id="pl-pid" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+  <div style="font-size:12px;color:#FFD60A;margin-top:8px;font-weight:600">Pay safely with Ziina: card, Apple Pay or Google Pay.</div>
   <div class="card" style="text-align:left;margin-top:14px;padding:10px 14px"><div style="font-weight:700;font-size:17px">Free plan</div><div style="color:var(--muted);font-size:14px;line-height:1.4;margin-top:2px">Play free. A short ad shows after every 10 minutes of play. New players get their first day with no ads.</div></div>
   <button class="sec" id="pl-free" style="--oc:#E9E4FF">Keep playing free</button>
 </div></div>
@@ -1226,7 +1227,7 @@ function renderSettings() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
 // ---------- plans and ad breaks ----------
-const PLANS = { prize: { name: 'League prize', days: 0, price: '' }, week: { name: 'Weekly', days: 7, price: '$0.99' }, month: { name: 'Monthly', days: 30, price: '$2.99' }, year: { name: 'Yearly', days: 365, price: '$19.99' } };
+const PLANS = { prize: { name: 'League prize', days: 0, price: '' }, week: { name: 'Weekly', days: 7, price: '3.99 AED', link: 'https://pay.ziina.com/CarrymanTrnspot/DfIe4fgj4' }, month: { name: 'Monthly', days: 30, price: '10.99 AED', link: 'https://pay.ziina.com/CarrymanTrnspot/Me1R4blBP' }, year: { name: 'Yearly', days: 365, price: '69.99 AED', link: 'https://pay.ziina.com/CarrymanTrnspot/AH-phEAWo' } };
 const AD_EVERY = 10 * 60 * 1000, FREE_DAY = 24 * 60 * 60 * 1000;
 const isPremium = () => !!(S.plan && S.plan.until > Date.now());
 const freeDayLeft = () => Math.max(0, (S.firstSeen || Date.now()) + FREE_DAY - Date.now());
@@ -1247,20 +1248,16 @@ function renderPlans() {
   document.querySelectorAll('.plan-opt').forEach(b => b.classList.toggle('on', b.dataset.plan === planPick));
   $('pl-status').textContent = prem ? 'You have ' + (S.plan.kind === 'prize' ? 'Premium from your League prize' : PLANS[S.plan.kind].name + ' Premium') + ' until ' + new Date(S.plan.until).toLocaleDateString() : fd > 0 ? 'Your free day: no ads for ' + fmtLeft(fd) : 'You are on the Free plan';
   $('pl-buy').textContent = prem && S.plan.kind === planPick && planPick !== 'prize' ? 'Extend ' + PLANS[planPick].name + ' · ' + PLANS[planPick].price : 'Start ' + PLANS[planPick].name + ' · ' + PLANS[planPick].price;
-  $('pl-free').textContent = prem ? 'Turn off Premium (test)' : 'Keep playing free';
+  $('pl-free').textContent = 'Keep playing free';
 }
-function openPlans() { planPick = isPremium() && S.plan.kind !== 'prize' ? S.plan.kind : planPick; renderPlans(); $('ov-plans').hidden = false; sfx('tap'); }
+function openPlans() { $('pl-pid').textContent = 'Your Player ID: ' + S.pid + ' (send it with your Ziina receipt)'; planPick = isPremium() && S.plan.kind !== 'prize' ? S.plan.kind : planPick; renderPlans(); $('ov-plans').hidden = false; sfx('tap'); }
 document.querySelectorAll('.plan-opt').forEach(b => b.onclick = () => { planPick = b.dataset.plan; renderPlans(); sfx('tap'); });
 $('pl-buy').onclick = () => {
-  const base = isPremium() && S.plan.kind === planPick ? S.plan.until : Date.now();
-  S.plan = { kind: planPick, until: base + PLANS[planPick].days * 864e5, test: true }; S.playMs = 0; save();
-  sfx('gift'); vib([20, 30, 20]); $('ov-plans').hidden = true; if (!$('ov-break').hidden) endBreak();
-  renderPlan(); toast('Premium is on (test mode). No ads!');
+  const pl = PLANS[planPick]; if (!pl || !pl.link) return;
+  window.open(pl.link, '_blank', 'noopener');
+  sfx('tap'); toast('Ziina opened. After paying, send us your receipt and Player ID ' + S.pid + ' to turn on Premium.');
 };
-$('pl-free').onclick = () => {
-  if (isPremium()) { S.plan = null; save(); renderPlans(); renderPlan(); toast('Premium turned off'); return; }
-  $('ov-plans').hidden = true;
-};
+$('pl-free').onclick = () => { $('ov-plans').hidden = true; };
 $('ov-plans').addEventListener('click', e => { if (e.target.id === 'ov-plans') $('ov-plans').hidden = true; });
 $('h-plan').onclick = () => openPlans();
 let brIv = 0;
