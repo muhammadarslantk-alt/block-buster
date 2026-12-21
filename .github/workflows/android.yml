@@ -35,7 +35,7 @@ jobs:
           }
           JSON
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#2a1466' --splashBackgroundColor '#2a1466'
+          npx capacitor-assets generate --android --iconBackgroundColor '#1a0a4a' --splashBackgroundColor '#1a0a4a'
           npx cap sync android
       - name: Build APK
         run: |
