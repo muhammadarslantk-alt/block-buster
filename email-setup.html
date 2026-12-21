@@ -16,6 +16,6 @@ p{color:#cbbdff;font-size:14px}#m{margin-top:14px;font-weight:600}</style></head
 const URL_FN='https://kohpovsbprweiihfswul.supabase.co/functions/v1/league-email', APIKEY='sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9';
 document.getElementById('go').onclick=async()=>{const m=document.getElementById('m');m.textContent='Saving...';
  try{const r=await fetch(URL_FN,{method:'POST',headers:{apikey:APIKEY,'Content-Type':'application/json'},body:JSON.stringify({action:'setup',code:document.getElementById('code').value,key:document.getElementById('key').value,sender:document.getElementById('sender').value})});
- const j=await r.json();m.textContent=j.saved?'Saved! Email codes are on.':j.error==='bad_key'?'That key did not work. Check it and try again.':j.error==='bad_code'?'Setup code is wrong or used.':'Missing something. Fill all 3 boxes.';}
+ const j=await r.json();m.textContent=j.saved?'Saved! Email codes are on.':j.error==='bad_key'?'Brevo said: '+(j.detail||('error '+j.status)):j.error==='bad_code'?'Setup code is wrong or used.':'Missing something. Fill all 3 boxes.';}
  catch(e){m.textContent='Could not reach the server. Try again.';}};
 </script></body></html>
