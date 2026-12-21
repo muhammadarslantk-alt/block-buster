@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', '.github/workflows/android.yml']
+    paths: ['index.html', 'assets/**', '.github/workflows/android.yml']
 permissions:
   contents: write
 jobs:
@@ -19,10 +19,23 @@ jobs:
         run: |
           mkdir app && cd app
           npm init -y >/dev/null
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3
           mkdir www && cp ../index.html ../privacy.html ../ads-policy.html ../terms.html www/
-          npx cap init "Blast League" com.blastleague.game --web-dir www
+          cp -r ../assets ./assets
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.blastleague.game",
+            "appName": "Blast League",
+            "webDir": "www",
+            "server": {
+              "url": "https://muhammadarslantk-alt.github.io/block-buster/",
+              "allowNavigation": ["muhammadarslantk-alt.github.io", "pay.ziina.com", "*.ziina.com"]
+            },
+            "android": { "backgroundColor": "#2a1466" }
+          }
+          JSON
           npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#2a1466' --splashBackgroundColor '#2a1466'
           npx cap sync android
       - name: Build APK
         run: |
