@@ -1,4 +1,4 @@
-# Block Buster
+# Blast League
 
 A free, colorful block puzzle game.
 
