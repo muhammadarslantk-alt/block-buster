@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir app && cd app
           npm init -y >/dev/null
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3 @capacitor/haptics@6
           mkdir www && cp ../index.html ../privacy.html ../ads-policy.html ../terms.html www/
           cp -r ../assets ./assets
           cat > capacitor.config.json <<'JSON'

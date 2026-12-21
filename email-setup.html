@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blast League · Email setup</title>
+<style>body{font-family:system-ui,sans-serif;background:#2a1466;color:#fff;margin:0;padding:24px;display:flex;justify-content:center}
+.b{max-width:420px;width:100%}h1{font-size:24px}label{display:block;margin:14px 0 6px;font-weight:600}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:0;font-size:16px}
+button{margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:#FFD60A;color:#2a1466;font-size:18px;font-weight:700}
+p{color:#cbbdff;font-size:14px}#m{margin-top:14px;font-weight:600}</style></head>
+<body><div class="b"><h1>Email codes setup</h1>
+<p>Paste your Brevo API key here. It goes straight to the game server and is never shown again.</p>
+<label>Setup code<input id="code" autocomplete="off"></label>
+<label>Brevo API key<input id="key" type="password" autocomplete="off"></label>
+<label>Sender email (the email you signed up to Brevo with)<input id="sender" type="email"></label>
+<button id="go">Save</button><div id="m"></div></div>
+<script>
+const URL_FN='https://kohpovsbprweiihfswul.supabase.co/functions/v1/league-email', APIKEY='sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9';
+document.getElementById('go').onclick=async()=>{const m=document.getElementById('m');m.textContent='Saving...';
+ try{const r=await fetch(URL_FN,{method:'POST',headers:{apikey:APIKEY,'Content-Type':'application/json'},body:JSON.stringify({action:'setup',code:document.getElementById('code').value,key:document.getElementById('key').value,sender:document.getElementById('sender').value})});
+ const j=await r.json();m.textContent=j.saved?'Saved! Email codes are on.':j.error==='bad_key'?'That key did not work. Check it and try again.':j.error==='bad_code'?'Setup code is wrong or used.':'Missing something. Fill all 3 boxes.';}
+ catch(e){m.textContent='Could not reach the server. Try again.';}};
+</script></body></html>
