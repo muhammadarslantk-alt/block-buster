@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir app && cd app
           npm init -y >/dev/null
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3 @capacitor/haptics@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3 @capacitor/haptics@6 @capacitor-community/admob@6
           mkdir www && cp ../index.html ../privacy.html ../ads-policy.html ../terms.html www/
           cp -r ../assets ./assets
           cat > capacitor.config.json <<'JSON'
@@ -37,6 +37,8 @@ jobs:
           npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#1a0a4a' --splashBackgroundColor '#1a0a4a'
           npx cap sync android
+          sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4078629024786795~3258509023"/>\n    </application>|' android/app/src/main/AndroidManifest.xml
+          grep -q "gms.ads.APPLICATION_ID" android/app/src/main/AndroidManifest.xml
       - name: Build APK
         run: |
           cd app/android
