@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Blast League Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Fredoka,system-ui,sans-serif;background:radial-gradient(circle at 50% 0,#4a22a0,#1a0a4a 70%);color:#fff;min-height:100vh}
+.wrap{max-width:420px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px;display:flex;align-items:center;gap:8px}h1 small{font-size:12px;background:#2EE59D;color:#1a0a4a;padding:2px 8px;border-radius:8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}.tabs b{padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.1);font-size:13px;white-space:nowrap}.tabs b.on{background:#FFD60A;color:#2a1466}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.k{background:rgba(255,255,255,.1);border-radius:16px;padding:12px}.k .n{font-size:26px;font-weight:700}.k .l{font-size:12px;color:#cbbdff}.k .d{font-size:11px;color:#2EE59D}
+.card{background:rgba(255,255,255,.08);border-radius:16px;padding:12px;margin-bottom:12px}.card h3{margin:0 0 8px;font-size:15px}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.row:first-of-type{border-top:0}
+.row .r{width:22px;font-weight:700;color:#FFD60A}.row .nm{flex:1}.row .s{font-weight:700}.gold{color:#FFD60A}
+.msg{padding:9px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.msg .t{display:flex;justify-content:space-between;color:#cbbdff;font-size:11px}.msg .tp{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;background:#FF4D8D;margin:3px 0}
+.btn{display:inline-block;background:#FFD60A;color:#2a1466;font-weight:700;border-radius:12px;padding:8px 14px;font-size:13px}.btn.s{background:rgba(255,255,255,.14);color:#fff}
+.code{font-size:22px;letter-spacing:3px;font-weight:700;text-align:center;background:#1a0a4a;border:2px dashed #FFD60A;border-radius:12px;padding:10px;margin:8px 0}
+select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 10px;font:inherit}
+.login{max-width:320px;margin:120px auto;text-align:center}.login input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font:inherit;padding:0 12px;margin:10px 0}
+.bar{height:70px;display:flex;align-items:flex-end;gap:5px;margin-top:6px}.bar i{flex:1;background:linear-gradient(#29D3FF,#9B6BFF);border-radius:4px 4px 0 0}
+
+.tabs b{cursor:pointer}.btn{cursor:pointer;border:0;font:inherit}.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#2a1466;padding:10px 16px;border-radius:12px;font-weight:700;display:none}
+.pidin{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 10px;font:inherit;width:130px}
+</style></head><body>
+<div id="v-login" class="login"><div style="font-size:40px">🔐</div><h2 style="margin:6px 0">Blast League Admin</h2>
+<div style="color:#cbbdff;font-size:14px">Only for the owner. We send a code to your Gmail.</div>
+<div id="l1"><input value="muhammadarslan.tk@gmail.com" disabled><button class="btn" id="send" style="width:100%;padding:12px">Send code</button></div>
+<div id="l2" class="hide"><input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" style="text-align:center;letter-spacing:6px;font-size:22px"><button class="btn" id="login" style="width:100%;padding:12px">Log in</button>
+<div style="color:#cbbdff;font-size:13px;margin-top:8px">Check your Gmail (and Spam).</div></div></div>
+<div id="v-app" class="wrap hide">
+<h1>📊 Admin <small>Only you</small> <span id="out" style="margin-left:auto;font-size:13px;color:#cbbdff;cursor:pointer">Log out</span></h1>
+<div class="tabs"><b data-t="ov" class="on">Overview</b><b data-t="msg">Messages <span id="mcount"></span></b><b data-t="gift">Gift codes</b></div>
+<div id="t-ov">
+<div class="grid">
+<div class="k"><div class="n" id="s-players">-</div><div class="l">Players in League</div><div class="d" id="s-new"></div></div>
+<div class="k"><div class="n" id="s-today">-</div><div class="l">Played today</div></div>
+<div class="k"><div class="n" id="s-prem">-</div><div class="l">Premium now</div><div class="d" id="s-prem2"></div></div>
+<div class="k"><div class="n" id="s-msg">-</div><div class="l">New messages</div><div class="d" id="s-msg2" style="color:#FF8FB8"></div></div>
+</div>
+<div class="card"><h3>New players, last 7 days</h3><div class="bar" id="bars"></div></div>
+<div class="card"><h3>🏆 This week's League · top 5</h3><div id="top"></div><div style="font-size:12px;color:#cbbdff;margin-top:6px">Prizes go out by themselves every Monday.</div></div>
+</div>
+<div id="t-msg" class="hide"><div class="card" id="msgs"></div></div>
+<div id="t-gift" class="hide">
+<div class="card"><h3>Make a new gift code</h3><div style="display:flex;gap:8px;align-items:center">Free Premium for <select id="gdays"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
+<div class="code" id="gcode">—</div><div style="display:flex;gap:6px"><button class="btn" id="gmake">Make code</button><button class="btn s" id="gcopy">Copy code</button></div>
+<div style="font-size:12px;color:#cbbdff;margin-top:8px">Each code works once. Send it to a player on WhatsApp. They enter it in Settings → Gift code.</div></div>
+<div class="card"><h3>Give Premium by Player ID</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="pidin" id="gpid" placeholder="BB-XXXXXX"><select id="gpd"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="365">1 year</option></select><button class="btn" id="ggive">Give</button></div>
+<div style="font-size:12px;color:#cbbdff;margin-top:8px">The Player ID is in the game: Settings → Account.</div></div>
+<div class="card"><h3>Codes made</h3><div id="glist"></div></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const FN='https://kohpovsbprweiihfswul.supabase.co/functions/v1/admin',KEY='sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9';
+const $=id=>document.getElementById(id),esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let T=sessionStorage.getItem('blA')||'';
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500);}
+async function call(action,extra){const r=await fetch(FN,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action,token:T},extra||{}))});const j=await r.json().catch(()=>({}));if(r.status===401){logout();throw new Error('login');}if(!r.ok)throw new Error(j.error||'error');return j;}
+function logout(){T='';sessionStorage.removeItem('blA');$('v-app').classList.add('hide');$('v-login').classList.remove('hide');}
+$('out').onclick=logout;
+$('send').onclick=async()=>{$('send').disabled=true;try{await call('send_code');$('l1').classList.add('hide');$('l2').classList.remove('hide');$('code').focus();toast('Code sent to your Gmail');}catch(e){toast(e.message==='wait'?'Wait 1 minute, then try again':'Could not send. Try again');}finally{$('send').disabled=false;}};
+$('login').onclick=async()=>{try{const j=await call('login',{code:$('code').value.trim()});T=j.token;sessionStorage.setItem('blA',T);show();}catch(e){toast({wrong_code:'Wrong code',expired:'Code expired, send a new one',too_many:'Too many tries'}[e.message]||'Could not log in');}};
+document.querySelectorAll('.tabs b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs b').forEach(x=>x.classList.toggle('on',x===b));['ov','msg','gift'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='msg')loadMsgs();if(b.dataset.t==='gift')loadGifts();});
+async function show(){$('v-login').classList.add('hide');$('v-app').classList.remove('hide');try{const s=await call('stats');
+$('s-players').textContent=s.players;$('s-new').textContent='+'+s.new_today+' today';$('s-today').textContent=s.played_today;$('s-prem').textContent=s.premium_now;$('s-prem2').textContent=s.prem_ziina+' via Ziina';$('s-msg').textContent=s.msgs_new;$('s-msg2').textContent=s.msgs_premium?s.msgs_premium+' about Premium':'';$('mcount').textContent=s.msgs_new||'';
+const mx=Math.max(1,...(s.days||[]).map(d=>d.c));$('bars').innerHTML=(s.days||[]).map(d=>'<i title="'+d.d+': '+d.c+'" style="height:'+Math.max(4,d.c/mx*100)+'%"></i>').join('');
+$('top').innerHTML=(s.top||[]).length?(s.top||[]).map((p,i)=>'<div class="row"><span class="r">'+(i+1)+'</span><span class="nm'+(p.prem||i===0?' gold':'')+'">'+(p.prem?'👑 ':'')+esc(p.name)+' <small style="color:#cbbdff">'+esc(p.country)+'</small></span><span class="s">'+Number(p.score).toLocaleString()+'</span></div>').join(''):'<div style="color:#cbbdff">No scores this week yet.</div>';}catch(e){if(e.message!=='login')toast('Could not load');}}
+async function loadMsgs(){try{const j=await call('messages');$('msgs').innerHTML=j.list.length?j.list.map(m=>'<div class="msg" style="'+(m.done?'opacity:.45':'')+'"><div class="t"><span>'+esc(m.email)+'</span><span>'+new Date(m.created_at).toLocaleString()+'</span></div><span class="tp">'+esc(m.topic)+'</span><div style="white-space:pre-wrap">'+esc(m.message)+'</div><div style="font-size:11px;color:#cbbdff">Player ID: '+esc(m.player_id||'-')+'</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn" href="mailto:'+esc(m.email)+'?subject='+encodeURIComponent('Blast League: '+m.topic)+'">Reply</a>'+(m.player_id?'<button class="btn s" data-give="'+esc(m.player_id)+'">Give 30 days Premium</button>':'')+(m.done?'':'<button class="btn s" data-done="'+m.id+'">Done ✓</button>')+'</div></div>').join(''):'<div style="color:#cbbdff">No messages yet.</div>';
+document.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{await call('done',{id:b.dataset.done});loadMsgs();show();});
+document.querySelectorAll('[data-give]').forEach(b=>b.onclick=async()=>{if(!confirm('Give 30 days Premium to '+b.dataset.give+'?'))return;try{await call('give',{pid:b.dataset.give,days:30});toast('Premium given');}catch(e){toast('Could not give');}});}catch(e){}}
+async function loadGifts(){try{const j=await call('gifts');$('glist').innerHTML=j.list.length?j.list.map(g=>'<div class="row"><span class="nm">'+esc(g.hint||'(old code)')+' · '+g.days+' days</span><span class="s" style="color:'+(g.used_at?'#2EE59D':'#cbbdff')+'">'+(g.used_at?'Used by '+esc(g.used_pid||''):'Not used')+'</span></div>').join(''):'<div style="color:#cbbdff">No codes yet.</div>';}catch(e){}}
+$('gmake').onclick=async()=>{try{const j=await call('make_gift',{days:$('gdays').value});$('gcode').textContent=j.code;loadGifts();}catch(e){toast('Could not make code');}};
+$('gcopy').onclick=()=>{const c=$('gcode').textContent;if(c.length<5)return;navigator.clipboard.writeText(c).then(()=>toast('Copied'),()=>toast(c));};
+$('ggive').onclick=async()=>{const p=$('gpid').value.trim();if(!p)return toast('Enter a Player ID');if(!confirm('Give '+$('gpd').selectedOptions[0].text+' Premium to '+p+'?'))return;try{await call('give',{pid:p,days:$('gpd').value});toast('Premium given');$('gpid').value='';}catch(e){toast(e.message==='bad_pid'?'That Player ID looks wrong':'Could not give');}};
+if(T)show();
+</script></body></html>
