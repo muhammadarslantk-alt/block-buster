@@ -1,5 +1,1 @@
-{
-  "redirects": [
-    { "source": "/ads.txt", "destination": "https://ads.playgama.com/ads-txt/p_4f3ea581-4f8a-4e1c-80a9-9a9b29b7b4b5.txt", "statusCode": 301 }
-  ]
-}
+{}
