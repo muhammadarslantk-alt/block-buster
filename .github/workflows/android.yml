@@ -28,7 +28,7 @@ jobs:
             "appName": "Blast League",
             "webDir": "www",
             "server": {
-              "url": "https://playblastleague.com/",
+              "url": "https://blast-league.vercel.app/",
               "allowNavigation": ["playblastleague.com", "blast-league.vercel.app", "muhammadarslantk-alt.github.io", "pay.ziina.com", "*.ziina.com"]
             },
             "android": { "backgroundColor": "#2a1466" }
