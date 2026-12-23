@@ -65,6 +65,8 @@ a{color:#7dd3fc}
 .rk.on{background:rgba(255,255,255,.28);border:2px solid #fff;box-shadow:0 0 0 3px rgba(56,189,248,.45)}
 .leaflet-container{background:#0f172a!important;border-radius:22px}
 @media (prefers-reduced-motion:reduce){#view.enter>*,.rip{animation:none}}
+.darktiles{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
+#view{scrollbar-width:none}#view::-webkit-scrollbar{display:none}
 </style></head><body><div id="bg"></div><div id="app"><div id="frame"><div id="view"></div><nav class="nav g" id="nav"></nav></div></div>
 <script>const G={bell:['#f472b6','#db2777'],weather:['#38bdf8','#2563eb'],sun:['#fcd34d','#f97316'],fog:['#94a3b8','#475569'],rain:['#60a5fa','#1d4ed8'],
 id:['#22d3ee','#0284c7'],shield:['#34d399','#059669'],alert:['#fb7185','#dc2626'],mosque:['#2dd4bf','#0f766e'],fuel:['#fbbf24','#ea580c'],
@@ -453,7 +455,7 @@ VIEWS.road.after=()=>{weather().then(w=>{const f=fogSoon(w);const el=$('#rd-fog'
 ACT.traffic=()=>{const [la,lo]=loc();openLink(`https://www.google.com/maps/@${la},${lo},12z/data=!5m1!1e1`)};
 function loadLeaflet(){return window.L?Promise.resolve():new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function drawMap(list){const el=$('#rmap');if(!el)return;try{await loadLeaflet();if(!$('#rmap'))return;const [la,lo]=loc();const m=L.map(el,{zoomControl:false,attributionControl:true}).setView([la,lo],11);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(m);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19,className:'darktiles'}).addTo(m);
  for(const r of list){if(r.lat==null)continue;const k=RK[r.kind]||RK.other;L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:`<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">${k[2]}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(m).bindPopup(esc(k[1]+': '+r.place))}
  }catch(e){el.innerHTML='<div class="empty">🗺️ Map needs internet</div>'}}
 ACT.vote=async a=>{try{await sbRpc('ud_vote',{p_id:+a.dataset.id});a.textContent='✅';toast('Thanks for confirming')}catch(e){toast('No internet')}};
