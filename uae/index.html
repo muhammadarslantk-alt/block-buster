@@ -38,7 +38,7 @@ input[type=date]{color-scheme:dark}
 .tog{width:48px;height:28px;border-radius:14px;background:rgba(255,255,255,.25);position:relative;cursor:pointer;flex:none;transition:.2s}
 .tog::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
 .tog.on{background:#22c55e}.tog.on::after{left:23px}
-.nav{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 22px);height:66px;display:flex;justify-content:space-around;align-items:center;z-index:9;border-radius:24px}
+.nav{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 22px);height:76px;display:flex;justify-content:space-around;align-items:center;z-index:9;border-radius:24px}
 .nav button{background:none;border:0;padding:8px 10px;border-radius:16px;cursor:pointer;opacity:.55;transition:.15s}
 .nav button.act{opacity:1;background:rgba(255,255,255,.16);transform:translateY(-3px)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.2);padding:12px 16px;border-radius:16px;font-size:13.5px;z-index:50;max-width:88%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -54,6 +54,17 @@ a{color:#7dd3fc}
 .hr{display:flex;justify-content:space-between;text-align:center;font-size:11px;overflow-x:auto;gap:4px}
 .hr>div{min-width:48px;flex:1}
 @media (min-width:700px){#frame{max-width:560px}.grid3{grid-template-columns:repeat(4,1fr)}}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rip .55s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.tap,.btn,.chip,.nav button{transition:transform .12s cubic-bezier(.3,1.6,.6,1),background .2s}
+.tap:active,.btn:active,.chip:active{transform:scale(.95)}
+.nav button:active{transform:scale(.88)}
+#view.enter>*{animation:rise .32s cubic-bezier(.2,.9,.3,1.2) both}
+#view.enter>*:nth-child(2){animation-delay:.03s}#view.enter>*:nth-child(3){animation-delay:.06s}#view.enter>*:nth-child(4){animation-delay:.09s}#view.enter>*:nth-child(n+5){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rk.on{background:rgba(255,255,255,.28);border:2px solid #fff;box-shadow:0 0 0 3px rgba(56,189,248,.45)}
+.leaflet-container{background:#0f172a!important;border-radius:22px}
+@media (prefers-reduced-motion:reduce){#view.enter>*,.rip{animation:none}}
 </style></head><body><div id="bg"></div><div id="app"><div id="frame"><div id="view"></div><nav class="nav g" id="nav"></nav></div></div>
 <script>const G={bell:['#f472b6','#db2777'],weather:['#38bdf8','#2563eb'],sun:['#fcd34d','#f97316'],fog:['#94a3b8','#475569'],rain:['#60a5fa','#1d4ed8'],
 id:['#22d3ee','#0284c7'],shield:['#34d399','#059669'],alert:['#fb7185','#dc2626'],mosque:['#2dd4bf','#0f766e'],fuel:['#fbbf24','#ea580c'],
@@ -129,7 +140,7 @@ const SB_KEY='sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9';
 // Fuel prices: set by the UAE Fuel Price Committee each month (update on the 1st)
 const FUEL={month:'December 2026',s98:3.28,s95:3.16,e91:3.09,diesel:4.24};
 const EMIRATES={'Dubai':[25.2048,55.2708],'Abu Dhabi':[24.4539,54.3773],'Sharjah':[25.3463,55.4209],'Ajman':[25.4052,55.5136],'Umm Al Quwain':[25.5647,55.5552],'Ras Al Khaimah':[25.8007,55.9762],'Fujairah':[25.1288,56.3265]};
-const LINKS={salik:'https://www.salik.ae',rta:'https://www.rta.ae',dxbPolice:'https://www.dubaipolice.gov.ae',moi:'https://moi.gov.ae',khda:'https://web.khda.gov.ae',mohre:'https://www.mohre.gov.ae',icp:'https://icp.gov.ae'};
+const LINKS={salik:'https://customers.salik.ae/en',rta:'https://www.rta.ae',nol:'https://www.rta.ae/wps/portal/rta/ae/public-transport/nol/nol-how',nolApp:'https://apps.apple.com/ae/app/nol-pay/id1541976471',mpark:'https://mparking.rta.ae/SMS/en',dxbPolice:'https://www.dubaipolice.gov.ae/app/services/fine-payment/search',fines:'https://u.ae/en/information-and-services/transportation/traffic-fines',moi:'https://moi.gov.ae',khda:'https://web.khda.gov.ae',mohre:'https://www.mohre.gov.ae',icp:'https://icp.gov.ae'};
 const DOCS={
  eid:{n:'Emirates ID',i:'id',e:'🪪',who:'Name on card'},
  car:{n:'Mulkiya',full:'Mulkiya (car registration)',i:'car',e:'🚗',who:'Car name'},
@@ -172,7 +183,8 @@ function km(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b[0]-a[0]),dLo=r(b[
 
 /* ---------- dates ---------- */
 const DAY=86400000;
-function today0(){const d=new Date();d.setHours(0,0,0,0);return d}
+function dxb(){const n=new Date();return new Date(n.getTime()+(n.getTimezoneOffset()+240)*60000)}
+function today0(){const d=dxb();d.setHours(0,0,0,0);return d}
 function parseD(s){if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 function daysLeft(s){const d=parseD(s);return d?Math.round((d-today0())/DAY):null}
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -228,14 +240,16 @@ function go(v,p,replace){if(v==='back'){const prev=stack.pop();if(prev){cur=prev
  if(NAV.some(n=>n[0]===v)){stack=[]}else if(!replace)stack.push(cur);
  cur={v,p:p||{}};render();$('#view').scrollTop=0}
 function render(){const V=VIEWS[cur.v]||VIEWS.home;const view=$('#view');
- const showNav=S.started&&!['login','docedit'].includes(cur.v);
+ const showNav=S.started&&!['login','docedit','setup','report'].includes(cur.v);
  view.className=showNav?'':'nonav';
- view.innerHTML=V(cur.p)||'';
+ view.innerHTML=V(cur.p)||'';view.classList.remove('enter');void view.offsetWidth;view.classList.add('enter');
  const navRoot=NAV.some(n=>n[0]===cur.v)?cur.v:(stack.length?stackRoot():'home');
  $('#nav').style.display=showNav?'flex':'none';
- $('#nav').innerHTML=NAV.map(([v,i])=>`<button class="${v===navRoot?'act':''}" data-go="${v}" aria-label="${v}">${ic(i,38)}</button>`).join('');
+ $('#nav').innerHTML=NAV.map(([v,i])=>`<button class="${v===navRoot?'act':''}" data-go="${v}" aria-label="${v}">${ic(i,46)}</button>`).join('');
  if(V.after)V.after(cur.p)}
 function stackRoot(){for(const s of stack)if(NAV.some(n=>n[0]===s.v))return s.v;return'home'}
+function buzz(){try{const H=plug('Haptics');if(H&&H.impact)H.impact({style:'LIGHT'});else if(navigator.vibrate)navigator.vibrate(8)}catch(e){}}
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tap,.btn,.chip,.tog,.nav button,[data-go],[data-act],[data-link]');if(!t)return;buzz();const r=t.getBoundingClientRect();const sp=document.createElement('span');sp.className='rip';const d=Math.max(r.width,r.height)*2;sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;if(getComputedStyle(t).position==='static')t.style.position='relative';t.style.overflow='hidden';t.appendChild(sp);setTimeout(()=>sp.remove(),550)},{passive:true});
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){e.preventDefault();const p=g.dataset.p?JSON.parse(g.dataset.p):{};go(g.dataset.go,p);return}
  const t=e.target.closest('[data-tog]');if(t){const k=t.dataset.tog;const on=!t.classList.contains('on');t.classList.toggle('on',on);onTog(k,on);return}
@@ -271,12 +285,13 @@ async function prayer(){const d=new Date();const k='prayer_'+S.emirate+'_'+iso(d
 async function rates(){let v=cget('fx',360);if(v)return v;const r=await getJSON('https://open.er-api.com/v6/latest/AED');v={t:r.time_last_update_unix*1000,r:r.rates};cput('fx',v);return v}
 async function metals(){let v=cget('metal',60);if(v)return v;const [au,ag]=await Promise.all([getJSON('https://api.gold-api.com/price/XAU'),getJSON('https://api.gold-api.com/price/XAG')]);
  const g=31.1034768,usd=3.6725;v={au:au.price*usd/g,ag:ag.price*usd/g,t:Date.now()};cput('metal',v);return v}
-async function holidays(){const y=new Date().getFullYear();let v=cget('hol'+y,1440*3);if(v)return v;
+const HOLS=[['2027-01-01',"New Year's Day",1],['2027-03-09','Eid Al Fitr (3 days, expected)',0],['2027-05-15','Arafah Day + Eid Al Adha (4 days, expected)',0],['2027-06-06','Islamic New Year (expected)',0],['2027-08-14',"Prophet Muhammad's Birthday (expected)",0],['2027-12-02','Eid Al Etihad / National Day (2 days)',1]];
+async function holidaysOld(){const y=new Date().getFullYear();let v=cget('hol'+y,1440*3);if(v)return v;
  const [a,b]=await Promise.all([getJSON(`https://date.nager.at/api/v3/PublicHolidays/${y}/AE`).catch(()=>[]),getJSON(`https://date.nager.at/api/v3/PublicHolidays/${y+1}/AE`).catch(()=>[])]);
  v=a.concat(b);if(!v.length)throw new Error('none');cput('hol'+y,v);return v}
 async function sbRpc(fn,args){return getJSON(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})}
 async function overpass(q,[la,lo],rad){const body='[out:json][timeout:25];('+q.map(x=>`node[${x}](around:${rad},${la},${lo});way[${x}](around:${rad},${la},${lo});`).join('')+');out center tags 60;';
- const r=await getJSON('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(body),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+ let r,err;for(const host of ['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{r=await getJSON(host,{method:'POST',body:'data='+encodeURIComponent(body),headers:{'Content-Type':'application/x-www-form-urlencoded'}});break}catch(e){err=e}}if(!r)throw err;
  return(r.elements||[]).map(e=>{const p=e.center||e;return{name:e.tags.name||e.tags['name:en']||'',ar:e.tags['name:ar']||'',phone:e.tags.phone||e.tags['contact:phone']||'',hours:e.tags.opening_hours||'',lat:p.lat,lng:p.lon,brand:e.tags.brand||''}}).filter(x=>x.name&&x.lat)}
 
 /* async fill helper */
@@ -342,18 +357,18 @@ VIEWS.setup=()=>`${topBar('Welcome 👋','Two quick questions',false)}
 CHIPH.em=v=>{S.emirate=v;save()};
 ACT.setupdone=()=>{S.name=($('#su-name').value||'').trim().slice(0,30);save();notifPerm();go('home')};
 
-VIEWS.home=()=>{const hr=new Date().getHours();const hi=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+VIEWS.home=()=>{const hr=dxb().getHours();const hi=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  const docs=S.docs.map(d=>({...d,n:daysLeft(d.date)})).filter(d=>d.n!=null).sort((a,b)=>a.n-b.n);
  const urgent=docs.filter(d=>d.n<=60).slice(0,2);
  const tiles=[['shield','Expiry Guard',S.docs.length?S.docs.length+' saved':'Add dates','expiry'],['weather','Weather','Hourly + 7 days','weather'],['alert','Road Alerts',esc(S.emirate)+' only','road'],
   ['mosque','Prayer','<span id="ht-pr">Today</span>','prayer'],['fuel','Fuel Price','AED '+FUEL.s95.toFixed(2)+' (95)','fuel'],['money','Rates','<span id="ht-fx">AED → PKR</span>','rates'],
-  ['gate','Salik & Nol','Top up','salik'],['fine','Fines','Check now','fines'],['bill','Bills',S.bills.length?S.bills.length+' reminders':'Add bills','bills'],
+  ['nol','Nol & Parking','Top up · pay','salik'],['fine','Fines','Check now','fines'],['bill','Bills',S.bills.length?S.bills.length+' reminders':'Add bills','bills'],
   ['pharm','Pharmacy','Near you','pharmacy'],['wrench','Car Service','Near you','carsvc'],['sos','Emergency','999 · 998 · 997','sos']];
  return `<div class="row"><div class="f1"><div class="sub">${esc(S.emirate)} · ${DOW[new Date().getDay()]} ${new Date().getDate()} ${MON[new Date().getMonth()]}</div><div class="h1">${hi}${S.name?', '+esc(S.name):''} 👋</div></div><div class="tap" data-go="settings">${ic('gear',44)}</div></div>
  <div id="h-wx" class="mt"><div class="skel" style="height:72px"></div></div>
  ${urgent.map(d=>{const t=DOCS[d.type]||DOCS.other;return `<div class="g tap mt" data-go="docedit" data-p='${JSON.stringify({id:d.id})}' style="padding:11px 14px;border:1.5px solid ${d.n<=30?'rgba(248,113,113,.7)':'rgba(251,191,36,.6)'}"><div class="row">${ic(t.i,42)}<div class="f1"><div class="big" style="font-size:14px">${esc(d.label||t.n)} · ${leftTxt(d.n)}</div><div class="sub">${d.n<0?'Expired! Renew now':'Expires '+fmtD(d.date)}</div></div>${arrow}</div></div>`}).join('')}
  ${!S.docs.length?`<div class="g tap mt" data-go="docedit" data-p='{"type":"eid"}' style="padding:11px 14px;border:1.5px dashed rgba(125,211,252,.6)"><div class="row">${ic('id',42)}<div class="f1"><div class="big" style="font-size:14px">Add your Emirates ID expiry</div><div class="sub">We remind you 30, 7 and 1 day before</div></div>${arrow}</div></div>`:''}
- <div class="grid3 mt">${tiles.map(([i,t,s,g])=>`<div class="g tile tap" data-go="${g}">${ic(i,42)}<div><div class="t">${t}</div><div class="s">${s}</div></div></div>`).join('')}</div>
+ <div class="grid3 mt">${tiles.map(([i,t,s,g])=>`<div class="g tile tap" data-go="${g}">${ic(i,50)}<div><div class="t">${t}</div><div class="s">${s}</div></div></div>`).join('')}</div>
  <button class="btn ghost tap mt" data-go="more">All tools →</button>`};
 VIEWS.home.after=()=>{
  fill('h-wx',weather(),w=>{const c=w.current;const [i,t]=WMO(c.weather_code);const fog=fogSoon(w);
@@ -361,11 +376,11 @@ VIEWS.home.after=()=>{
  prayer().then(p=>{const n=nextPrayer(p);const el=$('#ht-pr');if(el&&n)el.textContent=n[0]+' '+n[1]}).catch(()=>{});
  rates().then(r=>{const el=$('#ht-fx');if(el)el.textContent='1 AED = '+r.r.PKR.toFixed(2)+' PKR'}).catch(()=>{});
  reschedule()};
-function nextPrayer(p){const now=new Date();for(const k of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){const [h,m]=p[k].split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d>now)return[k,p[k],d]}return['Fajr',p.Fajr,null]}
+function nextPrayer(p){const now=dxb();for(const k of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){const [h,m]=p[k].split(':').map(Number);const d=dxb();d.setHours(h,m,0,0);if(d>now)return[k,p[k],d,now]}return['Fajr',p.Fajr,null]}
 
 VIEWS.more=()=>{const T=[['id','Emirates ID','docedit',{type:'eid'}],['car','Mulkiya','docedit',{type:'car'}],['plane','Visa','docedit',{type:'visa'}],['passport','Passport','docedit',{type:'pass'}],
  ['weather','Weather','weather'],['mosque','Prayer','prayer'],['qibla','Qibla','qibla'],['moon','Ramadan','ramadan'],
- ['fuel','Fuel price','fuel'],['gate','Salik','salik'],['park','Parking','parking'],['nol','Nol card','salik'],
+ ['fuel','Fuel price','fuel'],['park','Parking','parking'],['nol','Nol card','salik'],['qibla','Qibla','qibla'],
  ['wrench','Car service','carsvc'],['fine','Fines check','fines'],['bill','Bills','bills'],['home','Ejari','docedit',{type:'ejari'}],
  ['money','Rates','rates'],['gold','Gold & Silver','rates',{tab:'gold'}],['stock','Stocks','rates',{tab:'stocks'}],['grat','Gratuity calc','gratuity'],
  ['school','School fees','school'],['sos','Emergency','sos'],['pharm','Pharmacy','pharmacy'],['metro','Metro','metro'],
@@ -430,22 +445,29 @@ VIEWS.weather.after=()=>fill('wx',weather(),w=>{const c=w.current;const [i,t]=WM
 
 /* ----- Road ----- */
 const RK={accident:['alert','Accident','🚨'],block:['block','Road blocked','🚧'],fog:['fog','Fog / low visibility','🌫️'],flood:['flood','Water on road','🌊'],police:['police','Police checkpoint','👮'],event:['party','Event closure','🎆'],other:['cal','Other','⚠️']};
-VIEWS.road=()=>topBar('Road Alerts',esc(S.emirate)+' only · from drivers like you',false)+`<div id="rd-fog"></div><div id="rd" class="col mt"><div class="skel"></div><div class="skel"></div></div>
- <button class="btn mt tap" data-act="report">🚨 Report something on the road</button>
+VIEWS.road=()=>topBar('Road Alerts',esc(S.emirate)+' only · from drivers like you',false)+`<div id="rmap" class="g mt" style="height:210px;overflow:hidden;padding:0"></div><div class="row mt" style="gap:8px"><button class="btn tap f1" data-act="report">🚨 Report</button><button class="btn ghost tap f1" data-act="traffic">🚦 Live traffic</button></div><div id="rd-fog"></div><div id="rd" class="col mt"><div class="skel"></div><div class="skel"></div></div>
  <div class="sub mt" style="text-align:center">Reports disappear after 3 hours. In an emergency call 999.</div>`;
 VIEWS.road.after=()=>{weather().then(w=>{const f=fogSoon(w);const el=$('#rd-fog');if(el&&f)el.innerHTML=`<div class="mt">${li('fog','Fog warning '+f,'From the weather forecast · drive slow','')}</div>`}).catch(()=>{});
- fill('rd',sbRpc('ud_reports_recent',{p_emirate:S.emirate}),list=>list.length?list.map(r=>{const k=RK[r.kind]||RK.other;const m=Math.max(1,Math.round((Date.now()-new Date(r.created_at))/60000));
+ const rp=sbRpc('ud_reports_recent',{p_emirate:S.emirate});rp.then(drawMap).catch(()=>drawMap([]));fill('rd',rp,list=>list.length?list.map(r=>{const k=RK[r.kind]||RK.other;const m=Math.max(1,Math.round((Date.now()-new Date(r.created_at))/60000));
   return li(k[0],k[2]+' '+esc(k[1])+': '+esc(r.place),(m<60?m+' min ago':Math.round(m/60)+' h ago')+(r.votes?' · '+r.votes+' confirmed':''),`<span class="pill gry tap" data-act="vote" data-id="${r.id}">👍</span>`,null,r.lat?`data-act="roadmap" data-lat="${r.lat}" data-lng="${r.lng}"`:'')}).join(''):`<div class="g empty">✅ No reports in ${esc(S.emirate)} right now.<br>Saw an accident or a blocked road? Tell others below.</div>`,'Road alerts could not load.')};
+ACT.traffic=()=>{const [la,lo]=loc();openLink(`https://www.google.com/maps/@${la},${lo},12z/data=!5m1!1e1`)};
+function loadLeaflet(){return window.L?Promise.resolve():new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function drawMap(list){const el=$('#rmap');if(!el)return;try{await loadLeaflet();if(!$('#rmap'))return;const [la,lo]=loc();const m=L.map(el,{zoomControl:false,attributionControl:true}).setView([la,lo],11);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(m);
+ for(const r of list){if(r.lat==null)continue;const k=RK[r.kind]||RK.other;L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:`<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">${k[2]}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(m).bindPopup(esc(k[1]+': '+r.place))}
+ }catch(e){el.innerHTML='<div class="empty">🗺️ Map needs internet</div>'}}
 ACT.vote=async a=>{try{await sbRpc('ud_vote',{p_id:+a.dataset.id});a.textContent='✅';toast('Thanks for confirming')}catch(e){toast('No internet')}};
 ACT.roadmap=a=>mapsAt(a.dataset.lat,a.dataset.lng);
-ACT.report=()=>{chipState.rk='accident';const s=sheet(`<div class="big" style="font-size:18px">What did you see?</div>${chips('rk',Object.entries(RK).map(([k,v])=>[k,v[2]+' '+v[1]]),'accident')}
- <div class="g field"><label>Where? (road, exit, area)</label><input id="rp-place" maxlength="80" placeholder="e.g. Sheikh Zayed Rd, Exit 41"></div>
- <div class="row mt"><div class="f1 sub">Add my location</div>${tog('x.loc',true)}</div>
- <button class="btn mt tap" data-act="sendreport">Send report</button>`)};
+ACT.report=()=>{chipState.rk=chipState.rk||'accident';go('report')};
+VIEWS.report=()=>topBar('Report on the road','Help drivers in '+esc(S.emirate))+`<div class="sub mt" style="margin-left:4px">What did you see?</div><div class="grid3 mt">${Object.entries(RK).map(([k,v])=>`<div class="g tile tap rk ${k===chipState.rk?'on':''}" data-act="rk" data-k="${k}" style="align-items:center;text-align:center;min-height:96px">${ic(v[0],46)}<div class="t" style="font-size:12.5px">${v[1]}</div></div>`).join('')}</div>
+ <div class="g field"><label>Where? Write road, exit or area</label><textarea id="rp-place" rows="2" maxlength="80" placeholder="e.g. Sheikh Zayed Rd, Exit 41, near Mall of the Emirates" style="resize:none"></textarea></div>
+ <div class="row mt g" style="padding:12px 14px"><span style="font-size:22px">📍</span><div class="f1">Add my location</div>${tog('x.loc',true)}</div>
+ <button class="btn mt tap" data-act="sendreport" style="padding:17px;font-size:17px">Send report</button>`;
+ACT.rk=a=>{chipState.rk=a.dataset.k;document.querySelectorAll('.rk').forEach(x=>x.classList.toggle('on',x===a));buzz()};
 ACT.sendreport=async a=>{const place=($('#rp-place').value||'').trim();if(place.length<2){toast('Please write where it is');return}
  a.textContent='Sending…';let ll=null;const lt=document.querySelector('[data-tog="x.loc"]');if(lt&&lt.classList.contains('on'))ll=await getLoc();
  try{const r=await sbRpc('ud_report',{p_emirate:S.emirate,p_kind:chipState.rk||'accident',p_place:place,p_lat:ll?ll[0]:null,p_lng:ll?ll[1]:null,p_dev:S.dev});
-  document.querySelectorAll('.sheet').forEach(s=>s.remove());toast(r==='ok'?'✅ Thanks! Drivers nearby will see it':r==='wait'?'Please wait a few minutes before reporting again':'Daily report limit reached');render()}
+  toast(r==='ok'?'✅ Thanks! Drivers nearby will see it':r==='wait'?'Please wait a few minutes before reporting again':'Daily report limit reached');if(r==='ok')go('road')}
  catch(e){a.textContent='Send report';toast('No internet. Try again.')}};
 
 /* ----- Daily ----- */
@@ -454,13 +476,13 @@ VIEWS.daily=()=>topBar('Daily','Useful things for today',false)+`<div id="dy-pr"
   <div class="row mt" style="justify-content:space-between;font-size:12px;text-align:center"><div>Super 98<br><b>${FUEL.s98.toFixed(2)}</b></div><div>Special 95<br><b>${FUEL.s95.toFixed(2)}</b></div><div>E-Plus 91<br><b>${FUEL.e91.toFixed(2)}</b></div><div>Diesel<br><b>${FUEL.diesel.toFixed(2)}</b></div></div></div>
  <div id="dy-fx" class="mt"></div>
  <div class="col mt">${li('bill','Bill reminders',S.bills.length?S.bills.map(b=>esc(b.name)).join(' · '):'DEWA, phone, internet, rent',arrow,'bills')}
- ${li('gate','Salik & Nol','Top up and balance reminders',arrow,'salik')}${li('fine','Fines check','Check traffic fines',arrow,'fines')}
+ ${li('nol','Nol & Parking','Top up Nol · pay parking by SMS',arrow,'salik')}${li('fine','Fines check','Check traffic fines',arrow,'fines')}
  ${li('cal','Public holidays','UAE holidays this year',arrow,'holidays')}${li('arabic','Arabic Daily',S.streak.n?'🔥 '+S.streak.n+'-day streak':'Learn one phrase a day',arrow,'arabic')}
  ${li('calc','Can I afford it?','Plan your salary',arrow,'afford')}</div>
  <button class="btn ghost tap mt" data-go="more">All tools →</button>`;
 VIEWS.daily.after=()=>{fill('dy-pr',prayer(),p=>prayerCard(p,true),'Prayer times could not load.');
  fill('dy-fx',rates(),r=>`<div class="g tap" data-go="rates" style="padding:12px 14px"><div class="row">${ic('money',44)}<div class="f1"><div class="big">1 AED today</div><div class="sub">${['PKR','INR','PHP','BDT'].map(c=>c+' '+r.r[c].toFixed(2)).join(' · ')}</div></div>${arrow}</div></div>`,'Rates could not load.')};
-function prayerCard(p,link){const n=nextPrayer(p);const mins=n[2]?Math.round((n[2]-new Date())/60000):null;
+function prayerCard(p,link){const n=nextPrayer(p);const mins=n[2]?Math.round((n[2]-n[3])/60000):null;
  return `<div class="g ${link?'tap':''}" ${link?'data-go="prayer"':''} style="padding:14px"><div class="row">${ic('mosque',44)}<div class="f1"><div class="big">Prayer times · ${esc(S.emirate)}</div><div class="sub">Next: ${n[0]}${mins!=null?' in '+(mins>=60?Math.floor(mins/60)+'h ':'')+(mins%60)+'m':''}${p.hijri?' · '+p.hijri:''}</div></div>${link?arrow:''}</div>
  <div class="row mt" style="justify-content:space-between;font-size:12px;text-align:center">${['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(k=>`<div style="${k===n[0]?'color:#fcd34d':''}">${k}<br><b>${p[k]}</b></div>`).join('')}</div></div>`}
 VIEWS.prayer=()=>topBar('Prayer times',esc(S.emirate))+`<div id="pr" class="mt"><div class="skel" style="height:110px"></div></div>
@@ -505,26 +527,35 @@ document.addEventListener('input',e=>{if(e.target.id==='fx-amt'){const a=parseFl
  if(e.target.id==='af-sal')afford();if(e.target.closest&&e.target.closest('#gr'))gratuity()});
 
 /* ----- Salik / Nol / Parking / Fines ----- */
-VIEWS.salik=()=>topBar('Salik & Nol','Top up safely on the official pages')+`<div class="col mt">
- <div class="g" style="padding:14px"><div class="row">${ic('gate',50)}<div class="f1"><div class="big">Salik</div><div class="sub">Toll gate balance</div></div><button class="btn sm tap" data-link="${LINKS.salik}">Top up</button></div></div>
- <div class="g" style="padding:14px"><div class="row">${ic('nol',50)}<div class="f1"><div class="big">Nol card</div><div class="sub">Metro, bus and tram</div></div><button class="btn sm tap" data-link="${LINKS.rta}">Top up</button></div></div></div>
- <div class="g mt" style="padding:12px 14px;font-size:13px;line-height:1.6"><b style="font-family:PB">How it works</b><br>Tap <b>Top up</b> → the official page opens inside the app → pay there → close it to come back. We never see your card details.</div>
- <div class="sub mt" style="margin-left:4px">Balance reminders</div>
- <div class="col mt">${billRow('salik','Salik balance check')}${billRow('nol','Nol card balance check')}</div>
- <div class="col mt">${li('park','Parking','Pay parking + timer',arrow,'parking')}${li('metro','Metro','Lines and stations',arrow,'metro')}</div>`;
+VIEWS.salik=()=>topBar('Nol & Parking','Metro, bus, tram and parking')+`<div class="col mt">
+ <div class="g" style="padding:14px"><div class="row">${ic('nol',54)}<div class="f1"><div class="big">Nol card</div><div class="sub">Top up with the official nol Pay app (tap card on phone)</div></div></div>
+  <div class="row mt" style="gap:8px"><button class="btn sm tap f1" data-link="${LINKS.nolApp}">Open nol Pay</button><button class="btn sm ghost tap f1" data-link="${LINKS.nol}">Other ways</button></div></div>
+ ${billRow('nol','Nol balance reminder')}
+ <div class="g tap" data-go="parking" style="padding:14px"><div class="row">${ic('park',54)}<div class="f1"><div class="big">Pay parking</div><div class="sub">Fill in plate + zone, we write the SMS for you</div></div>${arrow}</div></div>
+ ${li('metro','Metro','Red and Green lines, tap a station',arrow,'metro')}</div>`;
 function billRow(k,name){const b=S.bills.find(x=>x.id===k);return `<div class="g" style="padding:11px 14px"><div class="row"><div class="f1"><div class="big" style="font-size:14px">${name}</div><div class="sub">${b?'Day '+b.day+' of every month':'Off'}</div></div><div class="tog ${b?'on':''}" data-act="billtog" data-k="${k}" data-n="${name}"></div></div></div>`}
 ACT.billtog=a=>{const k=a.dataset.k;const i=S.bills.findIndex(x=>x.id===k);if(i>=0){S.bills.splice(i,1)}else{S.bills.push({id:k,name:a.dataset.n,day:1});notifPerm()}save();reschedule();render()};
-VIEWS.parking=()=>{const p=S.park;const left=p?Math.max(0,p.end-Date.now()):0;
- return topBar('Parking','Pay on the official page · we time it for you')+`<div class="g mt" style="padding:14px"><div class="row">${ic('park',50)}<div class="f1"><div class="big">Pay for parking</div><div class="sub">Official RTA page (Dubai) opens in the app</div></div><button class="btn sm tap" data-link="${LINKS.rta}">Pay</button></div></div>
- <div class="g mt" style="padding:16px;text-align:center">${p&&left>0?`<div class="sub">Parking timer</div><div id="pk-left" style="font-family:PB;font-size:44px">${fmtLeft(left)}</div><div class="sub">Ends at ${new Date(p.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · we remind you 10 min before</div><button class="btn ghost mt tap" data-act="parkstop">Stop timer</button>`:
- `<div class="big">Start a parking timer</div><div class="sub">After you pay, choose how long you paid for</div>${chips('pk',[['30','30 min'],['60','1 hour'],['120','2 hours'],['180','3 hours'],['240','4 hours']],'60')}<button class="btn mt tap" data-act="parkstart">Start timer</button>`}</div>`};
+VIEWS.parking=()=>{const p=S.park;const left=p?Math.max(0,p.end-Date.now()):0;const pk=S.pk||{};
+ return topBar('Pay parking','Dubai mParking · paid from your phone credit')+(p&&left>0?`<div class="g mt" style="padding:16px;text-align:center"><div class="sub">Parking ends in</div><div id="pk-left" style="font-family:PB;font-size:48px">${fmtLeft(left)}</div><div class="sub">at ${new Date(p.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · reminder 10 min before</div><div class="row mt" style="gap:8px"><button class="btn tap f1" data-act="parkpay">Extend</button><button class="btn ghost tap f1" data-act="parkstop">Stop</button></div></div>`:'')+
+ `<div class="g field"><label>Plate number (without letter)</label><input id="pk-plate" inputmode="numeric" maxlength="6" placeholder="e.g. 12345" value="${esc(pk.plate||'')}"></div>
+ <div class="g field"><label>Plate letter / code (Dubai)</label><input id="pk-code" maxlength="3" placeholder="e.g. A" value="${esc(pk.code||'')}" style="text-transform:uppercase"></div>
+ <div class="g field"><label>Zone number (on the parking sign)</label><input id="pk-zone" maxlength="5" placeholder="e.g. 318C" value="${esc(pk.zone||'')}" style="text-transform:uppercase"></div>
+ <div class="sub mt" style="margin-left:4px">How long?</div>${chips('pk',[['1','1 hour'],['2','2 hours'],['3','3 hours'],['4','4 hours']],chipState.pk||'1')}
+ <button class="btn mt tap" data-act="parkpay" style="padding:17px;font-size:17px">💬 Pay by SMS to 7275</button>
+ <div class="sub mt" style="text-align:center">Your messages app opens with the SMS ready. Tap send, the fee is charged to your Etisalat or du credit. We start a timer and remind you before it ends.</div>
+ <button class="btn ghost mt tap" data-link="${LINKS.mpark}">Official mParking rules</button>`};
+function smsLink(num,body){return 'sms:'+num+(/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(body)}
+ACT.parkpay=async()=>{const plate=($('#pk-plate')||{}).value,code=(($('#pk-code')||{}).value||'').toUpperCase(),zone=(($('#pk-zone')||{}).value||'').toUpperCase().replace(/\s/g,'');
+ if(!$('#pk-plate')){go('parking');return}
+ if(!plate||!zone){toast('Write your plate number and zone');return}
+ S.pk={plate,code,zone};const hrs=+(chipState.pk||1);S.park={end:Date.now()+hrs*3600000};save();
+ location.href=smsLink('7275',`${code}${plate} ${zone} ${hrs}`);await notifPerm();reschedule();setTimeout(render,800)};
 function fmtLeft(ms){const m=Math.ceil(ms/60000);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
 VIEWS.parking.after=()=>{clearInterval(window._pk);window._pk=setInterval(()=>{const e=$('#pk-left');if(!e){clearInterval(window._pk);return}e.textContent=fmtLeft(Math.max(0,S.park.end-Date.now()))},15000)};
-ACT.parkstart=async()=>{const mins=+(chipState.pk||60);S.park={end:Date.now()+mins*60000};save();await notifPerm();reschedule();render();toast('Timer started ⏱️')};
 ACT.parkstop=()=>{S.park=null;save();reschedule();render()};
 VIEWS.fines=()=>topBar('Fines check','Check and pay traffic fines safely')+`<div class="col mt">
- ${li('police','Dubai Police','Fines for Dubai plates and licences',`<button class="btn sm tap" data-link="${LINKS.dxbPolice}">Check</button>`)}
- ${li('fine','Ministry of Interior (all UAE)','Fines in every emirate',`<button class="btn sm tap" data-link="${LINKS.moi}">Check</button>`)}</div>
+ <button class="btn tap" data-link="${LINKS.dxbPolice}" style="padding:18px;font-size:17px">🚦 Check my fines now (Dubai Police)</button>
+ ${li('fine','Other emirates','Official UAE page: all ways to check and pay',`<button class="btn sm tap" data-link="${LINKS.fines}">Open</button>`)}</div>
  <div class="g mt" style="padding:12px 14px;font-size:13px;line-height:1.6">The official fines page opens inside the app. Search by plate, licence or traffic file number and pay there. We do not see your details.</div>
  <div class="row mt g" style="padding:12px 14px">${ic('bell',40)}<div class="f1"><div class="big" style="font-size:14px">Monthly fines reminder</div><div class="sub">1st of every month at 10 AM</div></div>${tog('nt.fines',S.nt.fines)}</div>`;
 
@@ -548,9 +579,9 @@ VIEWS.pharmacy.after=()=>{$('#ins-name').addEventListener('change',e=>{S.insurer
 CHIPH.ph=v=>{chipState.ph=v;places('ph',v==='pharmacy'?['"amenity"="pharmacy"']:v==='clinic'?['"amenity"="clinic"','"amenity"="doctors"']:['"amenity"="hospital"'],v==='pharmacy'?'pharm':'sos',v)};
 async function places(id,q,icn,word){const el=$('#'+id);if(!el)return;el.innerHTML=`<div class="g empty">📍 Finding places near you…</div>`;
  let ll=await getLoc();let note='';if(!ll){ll=loc();note=`<div class="sub" style="text-align:center">Location is off, showing places near ${esc(S.emirate)} centre.</div>`}
- fill(id,overpass(q,ll,6000),list=>{list.forEach(x=>x.d=km(ll,[x.lat,x.lng]));list.sort((a,b)=>a.d-b.d);
+ const gq=word+' near me';fill(id,overpass(q,ll,10000),list=>{list.forEach(x=>x.d=km(ll,[x.lat,x.lng]));list.sort((a,b)=>a.d-b.d);
   if(!list.length)return `<div class="g empty">No places found nearby.</div><button class="btn ghost tap" data-act="gmaps" data-q="${esc(word)} near me">Search on Google Maps</button>`;
-  return note+list.slice(0,25).map(x=>`<div class="g" style="padding:10px"><div class="row" style="gap:10px"><div class="tap" data-act="gplace" data-q="${esc(x.name)}" data-lat="${x.lat}" data-lng="${x.lng}" style="width:72px;height:66px;border-radius:14px;background:linear-gradient(135deg,#334155,#0f172a);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;gap:2px">${ic(icn,34)}<span style="font-size:9px;opacity:.8">Photos</span></div>
+  return note+`<button class="btn tap" data-act="gmaps" data-q="${esc(gq)}" style="margin-bottom:4px">📸 See all with photos & ratings</button>`+list.slice(0,25).map(x=>`<div class="g" style="padding:10px"><div class="row" style="gap:10px"><div class="tap" data-act="gplace" data-q="${esc(x.name)}" data-lat="${x.lat}" data-lng="${x.lng}" style="width:72px;height:66px;border-radius:14px;background:linear-gradient(135deg,#334155,#0f172a);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;gap:2px">${ic(icn,34)}<span style="font-size:9px;opacity:.8">Photos</span></div>
    <div class="f1 tap" data-act="gplace" data-q="${esc(x.name)}" data-lat="${x.lat}" data-lng="${x.lng}"><div class="big" style="font-size:14px">${esc(x.name)}</div><div class="sub">${x.d.toFixed(1)} km${x.hours?' · '+esc(x.hours.slice(0,28)):''}</div><div class="sub" style="font-size:11px">Tap for photos, reviews & directions</div></div>
    <div style="display:flex;flex-direction:column;gap:6px">${x.phone?`<a class="callbtn" href="tel:${esc(x.phone.split(';')[0].replace(/[^+\d]/g,''))}">📞</a>`:''}<div class="callbtn tap" style="background:rgba(255,255,255,.15)" data-act="gplace" data-q="${esc(x.name)}" data-lat="${x.lat}" data-lng="${x.lng}">🧭</div></div></div></div>`).join('')+
   `<div class="sub" style="text-align:center">Places from OpenStreetMap. Photos and ratings open in Google Maps.</div>`},'Places could not load. Check your internet.')}
@@ -570,8 +601,8 @@ ACT.delbill=a=>{S.bills=S.bills.filter(b=>b.id!==a.dataset.id);save();reschedule
 
 /* ----- Holidays ----- */
 VIEWS.holidays=()=>topBar('Public holidays','UAE')+`<div id="hl" class="col mt"><div class="skel"></div><div class="skel"></div></div>`;
-VIEWS.holidays.after=()=>fill('hl',holidays(),list=>{const t=iso(new Date());const up=list.filter(h=>h.date>=t).slice(0,14);
- return up.map((h,i)=>li('cal',esc(h.localName&&h.localName!==h.name?h.name:h.name),fmtD(h.date)+' · '+DOW[parseD(h.date).getDay()],i===0?'<span class="pill grn">Next</span>':'')).join('')+`<div class="sub" style="text-align:center">Islamic holidays depend on the moon and may move by a day. Official dates are announced by the government.</div>`},'Holidays could not load.');
+VIEWS.holidays.after=()=>fill('hl',Promise.resolve(HOLS),list=>{const t=iso(dxb());const up=list.filter(h=>h[0]>=t);
+ return up.map((h,i)=>{const n=daysLeft(h[0]);return li('cal',esc(h[1]),fmtD(h[0])+' · '+DOW[parseD(h[0]).getDay()]+' · '+(n===0?'today':'in '+n+' days'),i===0?'<span class="pill grn">Next</span>':(h[2]?'<span class="pill gry">Fixed</span>':''))}).join('')+`<div class="sub" style="text-align:center">Islamic holidays depend on the moon and may move by a day. Official dates are announced by the government.</div>`},'Holidays could not load.');
 
 /* ----- Emergency ----- */
 VIEWS.sos=()=>{const R='linear-gradient(135deg,#ef4444,#991b1b)',B='linear-gradient(135deg,#3b82f6,#1e3a8a)';
@@ -588,17 +619,32 @@ VIEWS.school=()=>topBar('School fees','Official fee lists + fee reminders')+`<di
  <button class="btn mt tap" data-go="bills">Add a school fee reminder</button>`;
 
 /* ----- Arabic ----- */
-const AR=[['Taxi','خذني إلى المول','Khudhni ila al-mall','Take me to the mall'],['Taxi','قف هنا من فضلك','Qif huna min fadlak','Stop here, please'],['Taxi','كم الأجرة؟','Kam al-ujra?','How much is the fare?'],
- ['Shop','بكم هذا؟','Bikam hadha?','How much is this?'],['Shop','غالي جداً','Ghali jiddan','Very expensive'],['Shop','عندك أرخص؟','Indak arkhas?','Do you have cheaper?'],
- ['Greeting','السلام عليكم','As-salamu alaykum','Peace be upon you (hello)'],['Greeting','كيف حالك؟','Kayf halak?','How are you?'],['Greeting','شكراً جزيلاً','Shukran jazeelan','Thank you very much'],
- ['Work','أنا متأخر قليلاً','Ana muta\'akhir qaleelan','I am a little late'],['Work','متى الراتب؟','Mata ar-ratib?','When is the salary?'],['Work','أحتاج إجازة','Ahtaj ijaza','I need a day off'],
- ['Clinic','أحتاج طبيب','Ahtaj tabeeb','I need a doctor'],['Clinic','أشعر بألم هنا','Ash\'ur bi-alam huna','I feel pain here'],['Clinic','وين الصيدلية؟','Wayn as-saydaliyya?','Where is the pharmacy?']];
-VIEWS.arabic=()=>{const i=(S.learned.length)%AR.length;const a=AR[i];
- return topBar('Arabic Daily',(S.streak.n?'🔥 '+S.streak.n+'-day streak · ':'')+'Phrase '+(i+1)+' of '+AR.length)+`<div class="g mt" style="padding:20px;background:linear-gradient(135deg,rgba(249,115,22,.55),rgba(234,88,12,.35))">
- <div class="sub" style="color:#fff">${a[0]}</div><div style="font-size:36px;direction:rtl;margin:8px 0;font-family:Arial;font-weight:bold">${a[1]}</div><div class="big">${a[2]}</div><div class="sub" style="color:#ffedd5">"${a[3]}"</div>
+const AR=[
+['Greetings','السلام عليكم','As-salamu alaykum','Hello (peace be upon you)'],['Greetings','وعليكم السلام','Wa alaykum as-salam','Reply to hello'],['Greetings','صباح الخير','Sabah al-khayr','Good morning'],['Greetings','مساء الخير','Masa al-khayr','Good evening'],['Greetings','كيف حالك؟','Kayf halak?','How are you?'],['Greetings','الحمد لله، بخير','Al-hamdulillah, bikhayr','I am fine, thank God'],['Greetings','شكراً جزيلاً','Shukran jazeelan','Thank you very much'],['Greetings','عفواً','Afwan','You are welcome'],['Greetings','من فضلك','Min fadlak','Please'],['Greetings','آسف','Aasif','Sorry'],['Greetings','مع السلامة','Ma\'a as-salama','Goodbye'],['Greetings','إن شاء الله','In sha Allah','If God wills'],['Greetings','ما اسمك؟','Ma ismak?','What is your name?'],['Greetings','اسمي شان','Ismi Shan','My name is Shan'],['Greetings','تشرفنا','Tasharrafna','Nice to meet you'],
+['Taxi','خذني إلى المول','Khudhni ila al-mall','Take me to the mall'],['Taxi','قف هنا من فضلك','Qif huna min fadlak','Stop here, please'],['Taxi','كم الأجرة؟','Kam al-ujra?','How much is the fare?'],['Taxi','على اليمين','Ala al-yameen','To the right'],['Taxi','على اليسار','Ala al-yasaar','To the left'],['Taxi','على طول','Ala tool','Straight ahead'],['Taxi','بسرعة من فضلك','Bi-sur\'a min fadlak','Faster, please'],['Taxi','شوي شوي','Shway shway','Slowly'],['Taxi','وين محطة المترو؟','Wayn mahattat al-metro?','Where is the metro station?'],['Taxi','أريد أن أذهب إلى المطار','Ureed an athhab ila al-mataar','I want to go to the airport'],
+['Shop','بكم هذا؟','Bikam hadha?','How much is this?'],['Shop','غالي جداً','Ghali jiddan','Very expensive'],['Shop','عندك أرخص؟','Indak arkhas?','Do you have cheaper?'],['Shop','آخر سعر؟','Akhir si\'r?','What is your last price?'],['Shop','أبغى هذا','Abgha hadha','I want this'],['Shop','ما أبغى','Ma abgha','I do not want'],['Shop','عندك مقاس أكبر؟','Indak maqaas akbar?','Do you have a bigger size?'],['Shop','ممكن أدفع بالبطاقة؟','Mumkin adfa\' bil-bitaqa?','Can I pay by card?'],['Shop','كيس من فضلك','Kees min fadlak','A bag, please'],['Shop','الفاتورة من فضلك','Al-fatoora min fadlak','The receipt, please'],
+['Food','المنيو من فضلك','Al-menu min fadlak','The menu, please'],['Food','ماء','Maa','Water'],['Food','شاي','Shaay','Tea'],['Food','قهوة','Qahwa','Coffee'],['Food','بدون سكر','Bidoon sukkar','Without sugar'],['Food','حار','Haar','Spicy'],['Food','لذيذ','Latheeth','Delicious'],['Food','الحساب من فضلك','Al-hisaab min fadlak','The bill, please'],['Food','حلال؟','Halaal?','Is it halal?'],['Food','أنا جوعان','Ana ju\'aan','I am hungry'],
+['Work','أنا متأخر قليلاً','Ana muta\'akhir qaleelan','I am a little late'],['Work','متى الراتب؟','Mata ar-raatib?','When is the salary?'],['Work','أحتاج إجازة','Ahtaaj ijaaza','I need a day off'],['Work','أنا مريض اليوم','Ana mareed al-yawm','I am sick today'],['Work','خلصت الشغل','Khallast ash-shughl','I finished the work'],['Work','وين المدير؟','Wayn al-mudeer?','Where is the manager?'],['Work','ممكن تساعدني؟','Mumkin tusaa\'idni?','Can you help me?'],['Work','ما فهمت','Ma fahimt','I did not understand'],['Work','عيد مرة ثانية','Eed marra thaanya','Say it again'],['Work','وقت الاستراحة','Waqt al-istiraaha','Break time'],['Work','عقد العمل','Aqd al-amal','Work contract'],['Work','جواز السفر','Jawaaz as-safar','Passport'],
+['Clinic','أحتاج طبيب','Ahtaaj tabeeb','I need a doctor'],['Clinic','أشعر بألم هنا','Ash\'ur bi-alam huna','I feel pain here'],['Clinic','وين الصيدلية؟','Wayn as-saydaliyya?','Where is the pharmacy?'],['Clinic','عندي حرارة','Indi haraara','I have a fever'],['Clinic','عندي صداع','Indi sudaa\'','I have a headache'],['Clinic','عندي تأمين','Indi ta\'meen','I have insurance'],['Clinic','موعد','Maw\'id','Appointment'],['Clinic','دواء','Dawaa','Medicine'],['Clinic','مستشفى','Mustashfa','Hospital'],['Clinic','إسعاف!','Is\'aaf!','Ambulance!'],
+['Directions','وين...؟','Wayn...?','Where is...?'],['Directions','قريب','Qareeb','Near'],['Directions','بعيد','Ba\'eed','Far'],['Directions','هنا','Huna','Here'],['Directions','هناك','Hunaak','There'],['Directions','وين الحمام؟','Wayn al-hammaam?','Where is the toilet?'],['Directions','وين المسجد؟','Wayn al-masjid?','Where is the mosque?'],['Directions','أنا ضايع','Ana daayi\'','I am lost'],['Directions','الإشارة','Al-ishaara','Traffic signal'],['Directions','الدوار','Ad-dawwaar','Roundabout'],
+['Home','الإيجار','Al-eejaar','The rent'],['Home','المالك','Al-maalik','The landlord'],['Home','المكيف خربان','Al-mukayyif kharbaan','The AC is broken'],['Home','ما في ماء','Ma fee maa','There is no water'],['Home','ما في كهرباء','Ma fee kahraba','There is no electricity'],['Home','المفتاح','Al-miftaah','The key'],['Home','الجيران','Al-jeeraan','The neighbours'],['Home','متى تصلّح؟','Mata tsallih?','When will you fix it?'],
+['Bank','أبغى أحوّل فلوس','Abgha ahawwil fuloos','I want to send money'],['Bank','كم سعر الصرف؟','Kam si\'r as-sarf?','What is the exchange rate?'],['Bank','الصراف الآلي','As-sarraaf al-aali','ATM'],['Bank','الهوية الإماراتية','Al-hawiyya al-imaaraatiyya','Emirates ID'],['Bank','حساب','Hisaab','Account'],['Bank','رسوم','Rusoom','Fees'],
+['Numbers','واحد','Waahid','One (1)'],['Numbers','اثنين','Ithnayn','Two (2)'],['Numbers','ثلاثة','Thalaatha','Three (3)'],['Numbers','أربعة','Arba\'a','Four (4)'],['Numbers','خمسة','Khamsa','Five (5)'],['Numbers','ستة','Sitta','Six (6)'],['Numbers','سبعة','Sab\'a','Seven (7)'],['Numbers','ثمانية','Thamaanya','Eight (8)'],['Numbers','تسعة','Tis\'a','Nine (9)'],['Numbers','عشرة','Ashara','Ten (10)'],['Numbers','مية','Miyya','Hundred (100)'],['Numbers','ألف','Alf','Thousand (1000)'],
+['Days','اليوم','Al-yawm','Today'],['Days','بكرة','Bukra','Tomorrow'],['Days','أمس','Ams','Yesterday'],['Days','الحين','Al-heen','Now'],['Days','بعدين','Ba\'deen','Later'],['Days','الجمعة','Al-jum\'a','Friday'],['Days','السبت','As-sabt','Saturday'],['Days','الأحد','Al-ahad','Sunday'],['Days','الساعة كم؟','As-saa\'a kam?','What time is it?'],
+['Emergency','ساعدني!','Saa\'idni!','Help me!'],['Emergency','اتصل بالشرطة','Ittasil bish-shurta','Call the police'],['Emergency','حادث','Haadith','Accident'],['Emergency','حريق','Hareeq','Fire'],['Emergency','خطر','Khatar','Danger'],['Emergency','ضاع جوالي','Daa\' jawwaali','I lost my phone'],
+];
+const ARCATS=[...new Set(AR.map(x=>x[0]))];
+VIEWS.arabic=p=>{const i=(S.learned.length)%AR.length;const a=AR[i];const cat=p.cat||'Greetings';const q=(p.q||'').toLowerCase();
+ const list=AR.map((x,j)=>[x,j]).filter(([x])=>q?(x[3]+' '+x[2]).toLowerCase().includes(q):x[0]===cat);
+ return topBar('Arabic Daily',(S.streak.n?'🔥 '+S.streak.n+'-day streak · ':'')+AR.length+' phrases · learned '+S.learned.filter(x=>x>=0).length)+`<div class="g mt" style="padding:20px;background:linear-gradient(135deg,rgba(249,115,22,.55),rgba(234,88,12,.35))">
+ <div class="sub" style="color:#fff">Phrase of the day · ${a[0]}</div><div style="font-size:34px;direction:rtl;margin:8px 0;font-family:Arial;font-weight:bold;line-height:1.3">${a[1]}</div><div class="big">${a[2]}</div><div class="sub" style="color:#ffedd5">"${a[3]}"</div>
  <div class="row mt" style="gap:10px"><button class="btn sm tap" style="background:#fff;color:#c2410c" data-act="say" data-t="${esc(a[1])}">🔊 Listen</button><button class="btn sm tap" style="background:rgba(255,255,255,.25)" data-act="learned">✅ I learned it</button></div></div>
- <div class="sub mt" style="margin-left:4px">All phrases</div><div class="col mt">${AR.map((x,j)=>`<div class="g tap" data-act="say" data-t="${esc(x[1])}" style="padding:10px 14px"><div class="row"><div class="f1"><div class="big" style="font-size:14px">${esc(x[3])}</div><div class="sub">${esc(x[2])}</div></div><div style="direction:rtl;font-family:Arial;font-weight:bold;font-size:16px">${x[1]}</div><span>${S.learned.includes(j)?'✅':'🔊'}</span></div></div>`).join('')}</div>`};
-ACT.say=a=>{try{const u=new SpeechSynthesisUtterance(a.dataset.t);u.lang='ar-SA';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Voice not available on this device')}};
+ <div class="g field"><label>Search English words</label><input id="ar-q" placeholder="e.g. water, rent, left" value="${esc(p.q||'')}"></div>
+ ${q?'':chips('arc',ARCATS,cat)}
+ <div class="col mt">${list.map(([x,j])=>`<div class="g tap" data-act="say" data-t="${esc(x[1])}" style="padding:10px 14px"><div class="row"><div class="f1"><div class="big" style="font-size:14px">${esc(x[3])}</div><div class="sub">${esc(x[2])}</div></div><div style="direction:rtl;font-family:Arial;font-weight:bold;font-size:17px;max-width:46%;text-align:right">${x[1]}</div><span>${S.learned.includes(j)?'✅':'🔊'}</span></div></div>`).join('')||'<div class="g empty">No phrase found</div>'}</div>`};
+VIEWS.arabic.after=()=>{const e=$('#ar-q');let t;e.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{cur.p.q=e.value;render();const n=$('#ar-q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)})};
+CHIPH.arc=v=>{cur.p.cat=v;render()};
+ACT.say=a=>{try{const u=new SpeechSynthesisUtterance(a.dataset.t);u.lang='ar-SA';u.rate=.8;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);if(!v&&speechSynthesis.getVoices().length)toast('Tip: add an Arabic voice in phone settings for better sound')}catch(e){toast('Voice not available on this device')}};
 ACT.learned=()=>{const i=S.learned.length%AR.length;if(!S.learned.includes(i))S.learned.push(i);else S.learned.push(-1);
  const t=iso(new Date()),y=iso(new Date(Date.now()-DAY));if(S.streak.last!==t){S.streak.n=S.streak.last===y?S.streak.n+1:1;S.streak.last=t}save();toast('🔥 '+S.streak.n+'-day streak!');render()};
 
