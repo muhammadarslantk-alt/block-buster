@@ -67,6 +67,28 @@ a{color:#7dd3fc}
 @media (prefers-reduced-motion:reduce){#view.enter>*,.rip{animation:none}}
 .darktiles{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
 #view{scrollbar-width:none}#view::-webkit-scrollbar{display:none}
+/* ===== Instagram-style theme ===== */
+body{background:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",P,system-ui,sans-serif}
+#bg{background:#000}
+.h1{font-family:PB}
+.g{background:#121214;border:1px solid rgba(255,255,255,.07);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn{background:#0095f6;box-shadow:none;border-radius:12px}
+.btn.ghost{background:#262626;border:0}
+.btn.gold{background:linear-gradient(135deg,#fde68a,#f59e0b)}
+.chip{background:#262626;border:0}.chip.on{background:#fff;color:#000}
+.back{background:none;border:0;font-size:30px;width:32px}
+.brand{font-family:PB;font-size:25px;letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#cbd5e1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.iconbtn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.search{display:flex;align-items:center;gap:10px;background:#262626;border-radius:12px;padding:11px 14px;color:#a8a8a8;font-size:15px}
+.search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;font-family:inherit}
+.field{background:#121214}
+.nav{left:18px;right:18px;height:64px;border-radius:32px;background:rgba(28,28,30,.72)!important;backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 10px 30px rgba(0,0,0,.6)!important;padding:0 6px;justify-content:space-between!important}
+.nav button{flex:1;height:52px;display:flex;align-items:center;justify-content:center;color:#fff;opacity:1;background:none!important;transform:none!important;position:relative;z-index:1;border-radius:26px}
+.nav button.act{transform:none}
+.nav .bub{position:absolute;left:0;top:6px;height:52px;border-radius:26px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:transform .38s cubic-bezier(.3,1.35,.5,1),width .3s;z-index:0}
+.nav button:active svg{transform:scale(.85)}.nav svg{transition:transform .15s}
+.toast{background:#262626}
+.sheet>div{background:#121214}
 </style></head><body><div id="bg"></div><div id="app"><div id="frame"><div id="view"></div><nav class="nav g" id="nav"></nav></div></div>
 <script>const G={bell:['#f472b6','#db2777'],weather:['#38bdf8','#2563eb'],sun:['#fcd34d','#f97316'],fog:['#94a3b8','#475569'],rain:['#60a5fa','#1d4ed8'],
 id:['#22d3ee','#0284c7'],shield:['#34d399','#059669'],alert:['#fb7185','#dc2626'],mosque:['#2dd4bf','#0f766e'],fuel:['#fbbf24','#ea580c'],
@@ -176,7 +198,8 @@ function openLink(url){const B=plug('Browser');if(B&&B.open){B.open({url,present
  window.open(url,'_blank','noopener')}
 function mapsSearch(q){openLink('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q))}
 function mapsAt(lat,lng,name){openLink('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((name?name+' ':'')+'@'+lat+','+lng).replace('%40','')+'&query='+lat+','+lng)}
-async function getLoc(){const G2=plug('Geolocation');
+async function getLoc(){return Promise.race([getLoc0(),new Promise(r=>setTimeout(()=>r(null),8000))])}
+async function getLoc0(){const G2=plug('Geolocation');
  if(G2){try{const p=await G2.getCurrentPosition({enableHighAccuracy:false,timeout:12000});return[p.coords.latitude,p.coords.longitude]}catch(e){}}
  return new Promise(res=>{if(!navigator.geolocation)return res(null);
   navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),()=>res(null),{timeout:12000,maximumAge:600000})})}
@@ -237,6 +260,10 @@ function bindIcons(root){}
 
 /* ---------- router ---------- */
 const NAV=[['home','home'],['expiry','shield'],['weather','weather'],['road','alert'],['daily','mosque']];
+const LI={home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',expiry:'<path d="M12 3.5l7 2.8v5c0 4.6-3 7.9-7 9.2-4-1.3-7-4.6-7-9.2v-5z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+weather:'<circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.3M3.8 4.8l.9.9M2.5 9h1.3"/><path d="M8.5 19.5h8a3.5 3.5 0 0 0 0-7 4.8 4.8 0 0 0-9 1.4 2.8 2.8 0 0 0 1 5.6z"/>',
+road:'<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".6"/>',daily:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>'};
+function lineIcon(k){return `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${LI[k]}</svg>`}
 let stack=[];let cur={v:'home',p:{}};
 function go(v,p,replace){if(v==='back'){const prev=stack.pop();if(prev){cur=prev;render();}else{cur={v:'home',p:{}};render()}return}
  if(NAV.some(n=>n[0]===v)){stack=[]}else if(!replace)stack.push(cur);
@@ -247,7 +274,10 @@ function render(){const V=VIEWS[cur.v]||VIEWS.home;const view=$('#view');
  view.innerHTML=V(cur.p)||'';view.classList.remove('enter');void view.offsetWidth;view.classList.add('enter');
  const navRoot=NAV.some(n=>n[0]===cur.v)?cur.v:(stack.length?stackRoot():'home');
  $('#nav').style.display=showNav?'flex':'none';
- $('#nav').innerHTML=NAV.map(([v,i])=>`<button class="${v===navRoot?'act':''}" data-go="${v}" aria-label="${v}">${ic(i,46)}</button>`).join('');
+ const ai=NAV.findIndex(n=>n[0]===navRoot);const nav=$('#nav');
+ if(!nav.querySelector('.bub'))nav.innerHTML='<div class="bub"></div>'+NAV.map(([v])=>`<button data-go="${v}" aria-label="${v}">${lineIcon(v)}</button>`).join('');
+ nav.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('act',i===ai));
+ requestAnimationFrame(()=>{const b=nav.querySelectorAll('button')[ai],bub=nav.querySelector('.bub');if(b&&bub){bub.style.width=b.offsetWidth+'px';bub.style.transform=`translateX(${b.offsetLeft}px)`}});
  if(V.after)V.after(cur.p)}
 function stackRoot(){for(const s of stack)if(NAV.some(n=>n[0]===s.v))return s.v;return'home'}
 function buzz(){try{const H=plug('Haptics');if(H&&H.impact)H.impact({style:'LIGHT'});else if(navigator.vibrate)navigator.vibrate(8)}catch(e){}}
@@ -366,7 +396,9 @@ VIEWS.home=()=>{const hr=dxb().getHours();const hi=hr<12?'Good morning':hr<17?'G
   ['mosque','Prayer','<span id="ht-pr">Today</span>','prayer'],['fuel','Fuel Price','AED '+FUEL.s95.toFixed(2)+' (95)','fuel'],['money','Rates','<span id="ht-fx">AED → PKR</span>','rates'],
   ['nol','Nol & Parking','Top up · pay','salik'],['fine','Fines','Check now','fines'],['bill','Bills',S.bills.length?S.bills.length+' reminders':'Add bills','bills'],
   ['pharm','Pharmacy','Near you','pharmacy'],['wrench','Car Service','Near you','carsvc'],['sos','Emergency','999 · 998 · 997','sos']];
- return `<div class="row"><div class="f1"><div class="sub">${esc(S.emirate)} · ${DOW[new Date().getDay()]} ${new Date().getDate()} ${MON[new Date().getMonth()]}</div><div class="h1">${hi}${S.name?', '+esc(S.name):''} 👋</div></div><div class="tap" data-go="settings">${ic('gear',44)}</div></div>
+ return `<div class="row" style="margin-bottom:10px"><div class="brand f1">UAE Daily</div><div class="tap iconbtn" data-go="road" aria-label="alerts"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></div><div class="tap iconbtn" data-go="settings" aria-label="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div></div>
+ <div class="search tap" data-go="more"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><span>Search tools: fines, metro, gold…</span></div>
+ <div class="sub" style="margin-top:14px">${esc(S.emirate)} · ${DOW[dxb().getDay()]} ${dxb().getDate()} ${MON[dxb().getMonth()]}</div><div class="h1">${hi}${S.name?', '+esc(S.name):''} 👋</div>
  <div id="h-wx" class="mt"><div class="skel" style="height:72px"></div></div>
  ${urgent.map(d=>{const t=DOCS[d.type]||DOCS.other;return `<div class="g tap mt" data-go="docedit" data-p='${JSON.stringify({id:d.id})}' style="padding:11px 14px;border:1.5px solid ${d.n<=30?'rgba(248,113,113,.7)':'rgba(251,191,36,.6)'}"><div class="row">${ic(t.i,42)}<div class="f1"><div class="big" style="font-size:14px">${esc(d.label||t.n)} · ${leftTxt(d.n)}</div><div class="sub">${d.n<0?'Expired! Renew now':'Expires '+fmtD(d.date)}</div></div>${arrow}</div></div>`}).join('')}
  ${!S.docs.length?`<div class="g tap mt" data-go="docedit" data-p='{"type":"eid"}' style="padding:11px 14px;border:1.5px dashed rgba(125,211,252,.6)"><div class="row">${ic('id',42)}<div class="f1"><div class="big" style="font-size:14px">Add your Emirates ID expiry</div><div class="sub">We remind you 30, 7 and 1 day before</div></div>${arrow}</div></div>`:''}
@@ -382,14 +414,15 @@ function nextPrayer(p){const now=dxb();for(const k of ['Fajr','Dhuhr','Asr','Mag
 
 VIEWS.more=()=>{const T=[['id','Emirates ID','docedit',{type:'eid'}],['car','Mulkiya','docedit',{type:'car'}],['plane','Visa','docedit',{type:'visa'}],['passport','Passport','docedit',{type:'pass'}],
  ['weather','Weather','weather'],['mosque','Prayer','prayer'],['qibla','Qibla','qibla'],['moon','Ramadan','ramadan'],
- ['fuel','Fuel price','fuel'],['park','Parking','parking'],['nol','Nol card','salik'],['qibla','Qibla','qibla'],
+ ['fuel','Fuel price','fuel'],['park','Parking','parking'],['nol','Nol card','salik'],
  ['wrench','Car service','carsvc'],['fine','Fines check','fines'],['bill','Bills','bills'],['home','Ejari','docedit',{type:'ejari'}],
  ['money','Rates','rates'],['gold','Gold & Silver','rates',{tab:'gold'}],['stock','Stocks','rates',{tab:'stocks'}],['grat','Gratuity calc','gratuity'],
  ['school','School fees','school'],['sos','Emergency','sos'],['pharm','Pharmacy','pharmacy'],['metro','Metro','metro'],
  ['cal','Holidays','holidays'],['ai','AI Email','aiemail'],['helmet','Worker Help','worker'],['arabic','Arabic Daily','arabic'],
  ['calc','Afford It?','afford'],['alert','Road Alerts','road'],['shield','Expiry Guard','expiry'],['gear','Settings','settings']];
- return topBar('All tools','Everything you need in the UAE, free')+`<div class="grid4 mt">${T.map(([i,t,g,p])=>`<div class="tap" data-go="${g}" ${p?`data-p='${JSON.stringify(p)}'`:''}><div style="display:flex;justify-content:center">${ic(i,58)}</div><div style="margin-top:6px">${t}</div></div>`).join('')}</div>`};
+ const q=(window._mq||'').toLowerCase();return topBar('All tools','Everything you need in the UAE, free')+`<div class="search" style="margin-top:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="mq" placeholder="Search tools" value="${esc(window._mq||'')}" autocomplete="off"></div><div class="grid4 mt">${T.filter(x=>!q||x[1].toLowerCase().includes(q)).map(([i,t,g,p])=>`<div class="tap" data-go="${g}" ${p?`data-p='${JSON.stringify(p)}'`:''}><div style="display:flex;justify-content:center">${ic(i,58)}</div><div style="margin-top:6px">${t}</div></div>`).join('')}</div>`};
 
+VIEWS.more.after=()=>{const e=$('#mq');if(cur._focus){e.focus();e.setSelectionRange(e.value.length,e.value.length)}e.addEventListener('input',()=>{window._mq=e.value;cur._focus=1;render()})};
 /* ----- Expiry ----- */
 VIEWS.expiry=()=>{const docs=S.docs.map(d=>({...d,n:daysLeft(d.date)})).sort((a,b)=>(a.n??1e9)-(b.n??1e9));
  return topBar('Expiry Guard','Only a name + date. No ID numbers saved.',false)+
@@ -540,8 +573,8 @@ ACT.billtog=a=>{const k=a.dataset.k;const i=S.bills.findIndex(x=>x.id===k);if(i>
 VIEWS.parking=()=>{const p=S.park;const left=p?Math.max(0,p.end-Date.now()):0;const pk=S.pk||{};
  return topBar('Pay parking','Dubai mParking · paid from your phone credit')+(p&&left>0?`<div class="g mt" style="padding:16px;text-align:center"><div class="sub">Parking ends in</div><div id="pk-left" style="font-family:PB;font-size:48px">${fmtLeft(left)}</div><div class="sub">at ${new Date(p.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · reminder 10 min before</div><div class="row mt" style="gap:8px"><button class="btn tap f1" data-act="parkpay">Extend</button><button class="btn ghost tap f1" data-act="parkstop">Stop</button></div></div>`:'')+
  `<div class="g field"><label>Plate number (without letter)</label><input id="pk-plate" inputmode="numeric" maxlength="6" placeholder="e.g. 12345" value="${esc(pk.plate||'')}"></div>
- <div class="g field"><label>Plate letter / code (Dubai)</label><input id="pk-code" maxlength="3" placeholder="e.g. A" value="${esc(pk.code||'')}" style="text-transform:uppercase"></div>
- <div class="g field"><label>Zone number (on the parking sign)</label><input id="pk-zone" maxlength="5" placeholder="e.g. 318C" value="${esc(pk.zone||'')}" style="text-transform:uppercase"></div>
+ <div class="g field"><label>Plate letter / code (Dubai)</label><input id="pk-code" maxlength="3" placeholder="e.g. A" value="${esc(pk.code||'')}"></div>
+ <div class="g field"><label>Zone number (on the parking sign)</label><input id="pk-zone" maxlength="5" placeholder="e.g. 318C" value="${esc(pk.zone||'')}"></div>
  <div class="sub mt" style="margin-left:4px">How long?</div>${chips('pk',[['1','1 hour'],['2','2 hours'],['3','3 hours'],['4','4 hours']],chipState.pk||'1')}
  <button class="btn mt tap" data-act="parkpay" style="padding:17px;font-size:17px">💬 Pay by SMS to 7275</button>
  <div class="sub mt" style="text-align:center">Your messages app opens with the SMS ready. Tap send, the fee is charged to your Etisalat or du credit. We start a timer and remind you before it ends.</div>
