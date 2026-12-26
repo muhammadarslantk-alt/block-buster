@@ -851,10 +851,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)badge()});
 .bl-xpov button{background:none;border:none;font:inherit;color:inherit;cursor:pointer}
 .bl-back{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.12)!important;display:flex;align-items:center;justify-content:center}
 .bl-ttl{text-align:center;letter-spacing:4px;font-weight:700;font-size:14px;color:#FFD966}
-.bl-scroll{flex:1;overflow-y:auto;min-height:0;padding-bottom:10px}
+.bl-scroll{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;padding-bottom:10px}
 .bl-mut{color:#A89CD8;font-size:12.5px}.bl-g{color:#FFD966;font-weight:700;font-size:13px}
 .bl-lbl{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.1)}.bl-lbl.p{background:rgba(255,217,102,.18);color:#FFD966}
-.bl-track{display:flex;gap:2px;overflow-x:auto;margin:6px -16px 6px 0;padding:4px 16px 4px 2px;position:relative;scrollbar-width:none}
+.bl-track{display:flex;gap:2px;overflow-x:auto;margin:6px 0;padding:4px 2px;position:relative;scrollbar-width:none}
 .bl-track::-webkit-scrollbar{display:none}
 .bl-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:44px;position:relative}
 .bl-cell{width:38px;height:42px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;line-height:1;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12)}
@@ -982,12 +982,12 @@ function openHelp(){const s=document.createElement("div");s.className="bl-sheet"
 function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
   const d=document.createElement("div");d.className="bl-xpov";
   const R=100,circ=2*Math.PI*R,pct=v.need?v.into/v.need:1;const[c0,c1,c2,cg]=gemOf(lv);
-  let cols="";const from=Math.max(1,lv-3),to=Math.min(100,from+11);
+  let cols="";const from=1,to=100;
   for(let l=from;l<=to;l++){const stt=l<lv?"done":l===lv?"cur":"lock";const reached=l<=lv;
     const fg=giftFor(l,false),pg=giftFor(l,true);
     const fc=l<lv||(l===lv&&l>1)?"✓":giftHtml(fg);
     const pc=reached&&l>1?(isP?"✓":"🔒"):giftHtml(pg);
-    cols+=`<div class="bl-col ${stt}"><div class="bl-cell">${l===1?"·":fc}</div><div>${gemSvg(l,38)}</div><div class="bl-cell pr${reached&&!isP?" no":""}">${l===1?"·":pc}</div></div>`}
+    cols+=`<div class="bl-col ${stt}"><div class="bl-cell">${l===1?"⭐":fc}</div><div>${gemSvg(l,38)}</div><div class="bl-cell pr${reached&&!isP?" no":""}">${l===1?"⭐":pc}</div></div>`}
   const nl=Math.min(100,lv+1),ng=giftFor(nl,false);
   d.innerHTML=`<div style="display:flex;align-items:center"><button class="bl-back" data-x aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bl-ttl" style="flex:1;margin-right:42px">LEVEL</div></div>
   <div class="bl-scroll">
@@ -1011,7 +1011,7 @@ function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
   root().appendChild(d);
   d.querySelector("[data-x]").onclick=()=>d.remove();
   const p=d.querySelector("[data-p]");if(p)p.onclick=()=>{d.remove();const x=$("h-plan");x&&x.click()};
-  const tr=d.querySelector(".bl-track");if(tr){const cur=tr.querySelector(".cur");if(cur)tr.scrollLeft=Math.max(0,cur.offsetLeft-90)}}
+  const tr=d.querySelector(".bl-track");if(tr){const cur=tr.querySelector(".cur");if(cur)tr.scrollLeft=Math.max(0,cur.offsetLeft-tr.clientWidth/2+22)}}
 
 /* ---------- XP after each game ---------- */
 let runLines=0,lastGrant=0;
