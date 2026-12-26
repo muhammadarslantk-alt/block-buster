@@ -22,6 +22,14 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 .rep{padding:10px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.rep .ch{background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px;margin:6px 0;max-height:150px;overflow:auto;font-size:12px}.rep .ch div{padding:2px 0}.rep .ch .rp{color:#FF9CB8}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#2a1466;padding:10px 16px;border-radius:12px;font-weight:700;display:none}
 .pidin{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 10px;font:inherit;width:130px}
+
+.chip{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.12);margin-right:4px}.chip.g{background:#2EE59D;color:#1a0a4a}.chip.y{background:#FFD60A;color:#2a1466}.chip.r{background:#FF4D72}
+.pl{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.pl:first-child{border-top:0}.pl .top{display:flex;align-items:center;gap:8px}.pl .av{width:36px;height:36px;border-radius:50%;background:#9B6BFF;display:grid;place-items:center;font-weight:700;overflow:hidden}.pl .av img{width:100%;height:100%;object-fit:cover}
+.pl .info{font-size:12px;color:#cbbdff;margin:5px 0}.pl .acts{display:flex;gap:6px;flex-wrap:wrap}.pl .acts .btn{padding:6px 10px;font-size:12px}
+.srch{display:flex;gap:6px;margin-bottom:10px}.srch input{flex:1;height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font:inherit;padding:0 12px}
+.hb{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.hb span:first-child{width:96px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#cbbdff}.hb i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#29D3FF,#9B6BFF)}.hb b{font-size:12px}
+.bar2{height:90px;display:flex;align-items:flex-end;gap:3px;margin-top:6px}.bar2 div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.bar2 i{width:100%;background:linear-gradient(#FFD60A,#FF8A3D);border-radius:4px 4px 0 0;min-height:2px}.bar2 small{font-size:9px;color:#cbbdff;margin-top:3px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2EE59D;box-shadow:0 0 0 0 rgba(46,229,157,.7);animation:pu 1.6s infinite;margin-right:5px}@keyframes pu{70%{box-shadow:0 0 0 8px rgba(46,229,157,0)}100%{box-shadow:0 0 0 0 rgba(46,229,157,0)}}
 </style></head><body>
 <div id="v-login" class="login"><div style="font-size:40px">🔐</div><h2 style="margin:6px 0">Blast League Admin</h2>
 <div style="color:#cbbdff;font-size:14px">Only for the owner. We send a code to your Gmail.</div>
@@ -30,7 +38,7 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 <div style="color:#cbbdff;font-size:13px;margin-top:8px">Check your Gmail (and Spam).</div></div></div>
 <div id="v-app" class="wrap hide">
 <h1>📊 Admin <small>Only you</small> <span id="out" style="margin-left:auto;font-size:13px;color:#cbbdff;cursor:pointer">Log out</span></h1>
-<div class="tabs"><b data-t="ov" class="on">Overview</b><b data-t="msg">Messages <span id="mcount"></span></b><b data-t="gift">Gift codes</b><b data-t="chat">Chat safety <span id="rcount"></span></b></div>
+<div class="tabs"><b data-t="ov" class="on">Overview</b><b data-t="st">📈 Stats</b><b data-t="pl">🔎 Players</b><b data-t="pr">👑 Premium</b><b data-t="msg">Messages <span id="mcount"></span></b><b data-t="gift">Gift codes</b><b data-t="chat">Chat safety <span id="rcount"></span></b></div>
 <div id="t-ov">
 <div class="grid">
 <div class="k"><div class="n" id="s-players">-</div><div class="l">Players in League</div><div class="d" id="s-new"></div></div>
@@ -40,6 +48,29 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 </div>
 <div class="card"><h3>New players, last 7 days</h3><div class="bar" id="bars"></div></div>
 <div class="card"><h3>🏆 This week's League · top 5</h3><div id="top"></div><div style="font-size:12px;color:#cbbdff;margin-top:6px">Prizes go out by themselves every Monday.</div></div>
+</div>
+<div id="t-st" class="hide">
+<div style="font-size:12px;color:#cbbdff;margin-bottom:8px"><span class="live"></span>Live · updates every 30 seconds</div>
+<div class="grid">
+<div class="k"><div class="n" id="x-now">-</div><div class="l">Playing now</div><div class="d">League players, last 5 min</div></div>
+<div class="k"><div class="n" id="x-today">-</div><div class="l">Phones opened today</div><div class="d" id="x-7d"></div></div>
+<div class="k"><div class="n" id="x-dev">-</div><div class="l">Phones total</div><div class="d" id="x-new"></div></div>
+<div class="k"><div class="n" id="x-lg">-</div><div class="l">League players</div><div class="d" id="x-lg2"></div></div>
+<div class="k"><div class="n" id="x-prem">-</div><div class="l">Premium now</div><div class="d" id="x-prem2"></div></div>
+<div class="k"><div class="n" id="x-pay">-</div><div class="l">Payments done</div><div class="d" id="x-pay2" style="color:#FFD60A"></div></div>
+</div>
+<div class="card"><h3>Phones opening the game · last 14 days</h3><div class="bar2" id="x-days"></div></div>
+<div class="card"><h3>🌍 League players by country</h3><div id="x-cty"></div></div>
+<div class="card"><h3>⚠️ Game errors, last 24 h <span id="x-err" style="color:#FF8FB8"></span></h3><div id="x-errs" style="font-size:12px;color:#cbbdff"></div></div>
+</div>
+<div id="t-pl" class="hide">
+<div class="srch"><input id="p-q" placeholder="Name, email, country or Player ID"><button class="btn" id="p-go">Search</button></div>
+<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn s" data-pf="recent">Newest</button><button class="btn s" data-pf="top">Top score</button><button class="btn s" data-pf="online">Online now</button><button class="btn s" data-pf="banned">Chat banned</button></div>
+<div class="card" id="p-list"><div style="color:#cbbdff;font-size:13px">Search a player, or tap a button above.</div></div>
+</div>
+<div id="t-pr" class="hide">
+<div class="grid"><div class="k"><div class="n" id="r-n">-</div><div class="l">Premium phones now</div></div><div class="k"><div class="n" id="r-soon">-</div><div class="l">Ending in 3 days</div></div></div>
+<div class="card"><h3>👑 Premium list</h3><div id="r-list"></div></div>
 </div>
 <div id="t-msg" class="hide"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn s" id="mdelall" style="background:#FF4D72;color:#fff;font-size:12px;padding:6px 10px">Delete all messages</button></div><div class="card" id="msgs"></div></div>
 <div id="t-gift" class="hide">
@@ -71,7 +102,7 @@ function logout(){T='';sessionStorage.removeItem('blA');$('v-app').classList.add
 $('out').onclick=logout;
 $('send').onclick=async()=>{$('send').disabled=true;try{await call('send_code');$('l1').classList.add('hide');$('l2').classList.remove('hide');$('code').focus();toast('Code sent to your Gmail');}catch(e){toast(e.message==='wait'?'Wait 1 minute, then try again':'Could not send. Try again');}finally{$('send').disabled=false;}};
 $('login').onclick=async()=>{try{const j=await call('login',{code:$('code').value.trim()});T=j.token;sessionStorage.setItem('blA',T);show();}catch(e){toast({wrong_code:'Wrong code',expired:'Code expired, send a new one',too_many:'Too many tries'}[e.message]||'Could not log in');}};
-document.querySelectorAll('.tabs b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs b').forEach(x=>x.classList.toggle('on',x===b));['ov','msg','gift','chat'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='msg')loadMsgs();if(b.dataset.t==='gift')loadGifts();});
+document.querySelectorAll('.tabs b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs b').forEach(x=>x.classList.toggle('on',x===b));['ov','st','pl','pr','msg','gift','chat'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='msg')loadMsgs();if(b.dataset.t==='gift')loadGifts();});
 async function show(){$('v-login').classList.add('hide');$('v-app').classList.remove('hide');try{const s=await call('stats');
 $('s-players').textContent=s.players;$('s-new').textContent='+'+s.new_today+' today';$('s-today').textContent=s.played_today;$('s-prem').textContent=s.premium_now;$('s-prem2').textContent=s.prem_ziina+' via Ziina';$('s-msg').textContent=s.msgs_new;$('s-msg2').textContent=s.msgs_premium?s.msgs_premium+' about Premium':'';$('mcount').textContent=s.msgs_new||'';
 const mx=Math.max(1,...(s.days||[]).map(d=>d.c));$('bars').innerHTML=(s.days||[]).map(d=>'<i title="'+d.d+': '+d.c+'" style="height:'+Math.max(4,d.c/mx*100)+'%"></i>').join('');
@@ -100,4 +131,38 @@ async function loadChat(){try{const r=await call('chat_settings');const st=r.set
 $('c-save').onclick=async()=>{try{await call('chat_settings_set',{settings:{chat_on:$('c-on').checked,photos_on:$('c-pon').checked,photo_ttl_min:+$('c-ttl').value,strangers_msgs:+$('c-str').value,privacy_text:$('c-txt').value}});toast('Saved');loadChat()}catch(e){toast('Could not save')}};
 $('c-purge').onclick=async()=>{if(!confirm('Delete every chat photo now? This cannot be undone.'))return;try{const r=await call('purge_photos');toast('Deleted '+r.n+' photos');loadChat()}catch(e){toast('Could not delete')}};
 document.querySelector('[data-t="chat"]').addEventListener('click',loadChat);
+</script>
+<script>
+(function(){
+const ago=t=>{if(!t)return '-';const m=Math.round((Date.now()-new Date(t))/60000);return m<1?'now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const dt=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'-';
+const flag=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):'';
+let stT=null;
+async function loadStats(){try{const s=await call('stats2');
+ $('x-now').textContent=s.online;$('x-today').textContent=s.dev_today;$('x-7d').textContent=s.dev_7d+' this week';$('x-dev').textContent=s.dev_total;$('x-new').textContent='+'+s.dev_new_today+' new today';
+ $('x-lg').textContent=s.players;$('x-lg2').textContent=s.played_today+' played today';$('x-prem').textContent=s.prem_now;$('x-prem2').textContent=s.prem_soon+' end in 3 days';
+ $('x-pay').textContent=s.paid_n;$('x-pay2').textContent='AED '+(s.paid_aed||0).toFixed(2)+' · '+s.pay_started+' started';
+ const D=s.days||[],mx=Math.max(1,...D.map(d=>d.c));$('x-days').innerHTML=D.map(d=>'<div title="'+d.c+'"><i style="height:'+Math.max(2,Math.round(d.c/mx*70))+'px"></i><small>'+(d.c||'')+'</small></div>').join('');
+ const C=s.countries||[],cm=Math.max(1,...C.map(c=>c.n));$('x-cty').innerHTML=C.length?C.map(c=>'<div class="hb"><span>'+flag(c.c)+' '+esc(c.c||'?')+'</span><i style="width:'+Math.round(c.n/cm*65)+'%"></i><b>'+c.n+'</b></div>').join(''):'<div style="color:#cbbdff;font-size:13px">No League players yet.</div>';
+ $('x-err').textContent=s.err_24h?'('+s.err_24h+')':'';$('x-errs').innerHTML=(s.errs||[]).map(e=>'<div style="padding:4px 0;border-top:1px solid rgba(255,255,255,.06)">'+ago(e.at)+' · '+esc(String(e.msg).slice(0,120))+'</div>').join('')||'No errors 🎉';
+}catch(e){toast('Could not load stats')}}
+function plRow(p){const prem=p.prem_until&&new Date(p.prem_until)>new Date();const on=p.last_seen&&(Date.now()-new Date(p.last_seen))<300000;
+ return '<div class="pl"><div class="top"><div class="av">'+(p.thumb?'<img src="'+esc(p.thumb)+'">':esc((p.name||'?')[0]))+'</div><div style="flex:1"><b>'+esc(p.name||'(no name)')+'</b> '+flag(p.country)+'<div style="font-size:11px;color:#cbbdff">'+esc(p.email||'no email')+'</div></div>'+(on?'<span class="chip g">online</span>':'')+'</div>'+
+ '<div class="info"><span class="chip y">Best '+(p.best||0).toLocaleString()+'</span><span class="chip">Week '+(p.week_best||0).toLocaleString()+'</span><span class="chip">XP '+(p.xp||0)+'</span><span class="chip">❤️ '+(p.likes||0)+'</span>'+(prem?'<span class="chip g">Premium to '+dt(p.prem_until)+'</span>':'')+(p.chat_banned?'<span class="chip r">chat banned</span>':'')+'<br>Joined '+dt(p.created_at)+' · seen '+ago(p.last_seen)+'</div>'+
+ '<div class="acts"><button class="btn s" data-op="reset_week" data-id="'+p.id+'">Remove week score</button><button class="btn s" data-op="reset_best" data-id="'+p.id+'">Reset best score</button><button class="btn" style="background:'+(p.chat_banned?'#2EE59D':'#FF4D72')+';color:#fff" data-op="'+(p.chat_banned?'unban':'ban')+'" data-id="'+p.id+'">'+(p.chat_banned?'Allow chat':'Ban from chat')+'</button></div></div>';}
+async function search(q,f){$('p-list').innerHTML='<div style="color:#cbbdff">Loading…</div>';try{const j=await call('player_search',{q:q||'',filter:f||''});
+ $('p-list').innerHTML=(j.list.length?j.list.map(plRow).join(''):'<div style="color:#cbbdff;font-size:13px">No League player found.</div>')+(j.ent?'<div class="pl"><b>Phone '+esc(j.ent.pid)+'</b><div class="info">'+(j.ent.until&&new Date(j.ent.until)>new Date()?'<span class="chip g">Premium to '+dt(j.ent.until)+'</span>':'<span class="chip">Free</span>')+' Last opened '+ago(j.ent.updated_at)+'</div></div>':'');
+ $('p-list').querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{const n={reset_week:'remove this week score (League)',reset_best:'reset best score to 0',ban:'ban from chat',unban:'allow chat again'}[b.dataset.op];if(!confirm('Sure: '+n+'?'))return;try{await call('player_op',{id:b.dataset.id,op:b.dataset.op});toast('Done');search($('p-q').value,f)}catch(e){toast('Could not do it')}});
+}catch(e){$('p-list').innerHTML='<div style="color:#FF8FB8">Could not search</div>'}}
+$('p-go').onclick=()=>search($('p-q').value.trim());$('p-q').onkeydown=e=>{if(e.key==='Enter')search($('p-q').value.trim())};
+document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>search('',b.dataset.pf));
+async function loadPrem(){try{const j=await call('prem_list');$('r-n').textContent=j.list.length;$('r-soon').textContent=j.list.filter(x=>new Date(x.until)-Date.now()<3*864e5).length;
+ $('r-list').innerHTML=j.list.length?j.list.map(x=>{const d=Math.ceil((new Date(x.until)-Date.now())/864e5);return '<div class="pl"><div class="top"><b style="flex:1">'+esc(x.pid)+'</b><span class="chip '+(d<=3?'r':'g')+'">'+d+' days left</span></div><div class="info">Ends '+dt(x.until)+' · from '+esc(x.source||'?')+'</div><div class="acts"><button class="btn s" data-ext="'+esc(x.pid)+'" data-d="7">+7 days</button><button class="btn s" data-ext="'+esc(x.pid)+'" data-d="30">+30 days</button><button class="btn s" style="background:rgba(255,77,114,.2);color:#FF8FB8" data-cancel="'+esc(x.pid)+'">Cancel Premium</button></div></div>'}).join(''):'<div style="color:#cbbdff;font-size:13px">No Premium players right now.</div>';
+ $('r-list').querySelectorAll('[data-ext]').forEach(b=>b.onclick=async()=>{try{await call('give',{pid:b.dataset.ext,days:+b.dataset.d});toast('Added '+b.dataset.d+' days');loadPrem()}catch(e){toast('Could not add')}});
+ $('r-list').querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{if(!confirm('Cancel Premium for '+b.dataset.cancel+'? It ends now.'))return;try{await call('prem_cancel',{pid:b.dataset.cancel});toast('Premium cancelled');loadPrem()}catch(e){toast('Could not cancel')}});
+}catch(e){toast('Could not load Premium')}}
+document.querySelector('[data-t="st"]').addEventListener('click',()=>{loadStats();clearInterval(stT);stT=setInterval(()=>{if(!$('t-st').classList.contains('hide'))loadStats()},30000)});
+document.querySelector('[data-t="pr"]').addEventListener('click',loadPrem);
+document.querySelector('[data-t="pl"]').addEventListener('click',()=>{if(!$('p-list').dataset.l){$('p-list').dataset.l=1;search('','recent')}});
+})();
 </script></body></html>
