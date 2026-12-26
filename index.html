@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* one-time season reset: League scores and levels start from zero */try{if(localStorage.getItem("bls.reset")!=="2026-12-26b"){const k="blockbuster.v2",o=JSON.parse(localStorage.getItem(k)||"{}");o.best=0;o.week=null;localStorage.setItem(k,JSON.stringify(o));localStorage.removeItem("bls.lv");localStorage.setItem("bls.reset","2026-12-26b")}}catch(e){}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4078629024786795" crossorigin="anonymous"></script>
 <meta name="description" content="Blast League: a free block puzzle game. Fit the blocks, clear the lines, blast the board and climb the weekly League. Play free in your browser.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -904,7 +905,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)badge()});
 (()=>{"use strict";
 const URL_="https://kohpovsbprweiihfswul.supabase.co/rest/v1/rpc/",KEY="sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9",SK="blockbuster.v2";
 const $=id=>document.getElementById(id);
-const need=n=>Math.max(20,Math.round(20*Math.pow(n,1.537)*(n>60?1+(n-60)/40:1)/10)*10);
+const need=n=>Math.max(100,Math.round(100*Math.pow(n,1.5)*(n>60?1+(n-60)/40:1)/10)*10);
 function lvOf(xp){let lv=1,t=0;while(lv<100){const nd=need(lv);if(t+nd>xp)break;t+=nd;lv++}return{lv,into:xp-t,need:lv<100?need(lv):0,base:t}}
 const GEMS=[["#7FD8FF","#0B4E86"],["#7DF0B4","#0E6B40"],["#FF8AC8","#8A0A5E"],["#C9A2FF","#4A1A9E"],["#FFB070","#8A3A00"],["#FF7A7A","#7A0A0A"],["#9EF6FF","#0A6A7A"],["#FFE07A","#8A5A00"],["#E2E6F5","#5F6584"],["#FFD966","#B8740A"]];
 const JEWEL=[[345,92],[220,90],[145,80],[275,75],[38,98],[175,85],[320,85],[85,80],[200,95],[10,90],[255,80],[55,95]];
