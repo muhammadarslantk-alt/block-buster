@@ -1120,7 +1120,7 @@ init();setTimeout(init,1200);
     e.stopImmediatePropagation();e.preventDefault();const kind=KIND[b.id];const local=!p||!p.id||!p.token;cur={btn:b,kind,p,local};
     $("rs-sent").hidden=local;$("rs-code").hidden=local;$("rs-again").hidden=local;
     $("rs-title").textContent=INFO[kind][0];$("rs-warn").textContent=INFO[kind][1];$("rs-go").textContent=INFO[kind][0];
-    const m=p.email?String(p.email).split("@"):null;$("rs-mail").textContent=m?m[0].slice(0,2)+"***@"+m[1]:"your email";
+    const m=p&&p.email?String(p.email).split("@"):null;$("rs-mail").textContent=m?m[0].slice(0,2)+"***@"+m[1]:"your email";
     $("rs-code").value="";$("ov-rscode").hidden=false;if(local){$("rs-warn").textContent=LOCAL[kind];return}setTimeout(()=>$("rs-code").focus(),50);send(true)},true);
   $("rs-again").onclick=()=>send(false);
   $("rs-cancel").onclick=()=>{$("ov-rscode").hidden=true;cur=null};
