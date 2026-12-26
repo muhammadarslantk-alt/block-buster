@@ -699,7 +699,23 @@ const COLS=["#FF4D8D","#FF9F1C","#29D3FF","#2EE59D","#9B6BFF","#FFB800"];
 const col=s=>{let h=0;for(const ch of String(s||""))h=(h*31+ch.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
 function st(){try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}}
 function me(){const p=st().profile;return p&&p.id&&p.token?p:null}
-async function rpc(fn,args){const r=await fetch(URL_+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const m=(j&&j.message)||"error";const e=new Error(m);throw e}return j}
+// messages written without internet wait here and send by themselves when the internet is back
+const OB="bls.outbox";const obGet=()=>{try{return JSON.parse(localStorage.getItem(OB)||"[]")}catch(e){return[]}};const obSet=a=>{try{localStorage.setItem(OB,JSON.stringify(a.slice(-50)))}catch(e){}};
+let obBusy=false;async function flushOutbox(){if(obBusy)return;const m=me();let q=obGet();if(!m||!q.length)return;obBusy=true;
+  try{while(q.length){const it=q[0];try{await rpc("chat_send",{p_id:m.id,p_token:m.token,p_to:it.to,p_body:it.body,p_photo:null})}catch(x){if(x.net)break;try{toast(em(x))}catch(e){}}
+    q=obGet().filter(o=>o.k!==it.k);obSet(q);document.querySelectorAll('[data-ob="'+it.k+'"]').forEach(e=>e.remove());window._blsChatPoll&&window._blsChatPoll()}}finally{obBusy=false}}
+addEventListener("online",()=>{flushOutbox();RT.go()});setInterval(()=>{if(navigator.onLine!==false)flushOutbox()},15000);
+// live connection: the server says "you have a new message" right away (no message text goes through it)
+const RT={ws:null,open:false,hb:null,ref:1,tries:0,go(){const m=me();if(!m||this.ws||typeof WebSocket==="undefined")return;
+  try{const ws=new WebSocket(URL_.replace("https://","wss://").replace("/rest/v1/rpc/","/realtime/v1/websocket")+"?apikey="+KEY+"&vsn=1.0.0");this.ws=ws;
+    ws.onopen=()=>{this.tries=0;ws.send(JSON.stringify({topic:"realtime:inbox:"+m.id,event:"phx_join",payload:{config:{broadcast:{self:false},private:false}},ref:String(this.ref++)}));
+      this.hb=setInterval(()=>{try{ws.send(JSON.stringify({topic:"phoenix",event:"heartbeat",payload:{},ref:String(this.ref++)}))}catch(e){}},25000)};
+    ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.event==="phx_reply"&&d.payload&&d.payload.status==="ok"&&String(d.topic).indexOf("inbox:")>0)this.open=true;
+      if(d.event==="broadcast"&&d.payload&&d.payload.event==="msg"){window._blsChatPoll&&window._blsChatPoll();try{badge()}catch(x){}if(inboxEl&&inboxEl._reload)inboxEl._reload()}};
+    ws.onclose=()=>{this.open=false;clearInterval(this.hb);this.ws=null;if(this.tries++<8)setTimeout(()=>this.go(),Math.min(30000,2000*this.tries))};
+    ws.onerror=()=>{try{ws.close()}catch(e){}}}catch(e){this.ws=null}}};
+setTimeout(()=>{RT.go();flushOutbox()},1500);
+async function rpc(fn,args){let r;try{r=await fetch(URL_+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})})}catch(x){const e=new Error("offline");e.net=true;throw e}const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const m=(j&&j.message)||"error";const e=new Error(m);throw e}return j}
 const ERR={chat_off:"Chat is turned off for now",chat_banned:"You can't send messages right now",photos_off:"Photos are turned off for now",friends_only:"Photos only between friends",unavailable:"This player is not available",wait_reply:"Wait for a reply first",slow_down:"Slow down a little",daily_limit:"Daily limit reached. Try tomorrow",too_long:"Message is too long",bad_photo:"That photo did not work",signed_out:"Join the League first",no_photo:"This player has no photo yet"};
 const em=e=>ERR[e.message]||"No connection. Try again";
 function toast(t){const host=root();const d=document.createElement("div");d.className="bls-toast";d.textContent=t;host.appendChild(d);setTimeout(()=>d.remove(),2600)}
@@ -805,7 +821,7 @@ function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image()
 function openChat(o){const m=me();if(!m)return;
   const d=screen('<div class="bls-top"><button class="bls-back" data-x>'+ICON_BACK+'</button><div data-p style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">'+av(o,42)+'<div style="min-width:0"><div class="bls-nm">'+esc(o.name)+" "+flag(o.country)+'</div><div style="font-size:12.5px;font-weight:600;color:'+(o.friend?"#2EE59D":"#CFC4FF")+'">'+(o.online?"● Online · ":"")+(o.friend?"Friends":"Not friends yet")+'</div></div></div><button class="bls-fl" data-rp aria-label="Chat options"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div><button class="bls-safe" data-pv>🔒 Chats are private · photos disappear after 1 hour</button><div class="bls-chat" data-c></div><div class="bls-bar"><button class="bls-cam'+(o.friend?"":" off")+'" data-cam aria-label="Send photo">'+IC.cam+'</button><input data-i maxlength="500" placeholder="Message..." enterkeyhint="send"><button class="bls-send" data-s aria-label="Send">'+IC.send+'</button></div><div class="bls-note">Photos only between friends · Be kind</div>');
   const C=d.querySelector("[data-c]"),I=d.querySelector("[data-i]");let last=0,timer=null,msgs=[];
-  const close=()=>{clearInterval(timer);d.remove();inboxEl&&inboxEl._reload&&inboxEl._reload();badge()};
+  const close=()=>{clearInterval(timer);window._blsChatPoll=null;d.remove();inboxEl&&inboxEl._reload&&inboxEl._reload();badge()};
   d.querySelector("[data-x]").onclick=close;
   d.querySelector("[data-p]").onclick=()=>openProfile(o.pid);d.querySelector("[data-pv]").onclick=privacySheet;
   d.querySelector("[data-rp]").onclick=()=>menuSheet(o.name,[
@@ -820,20 +836,22 @@ function openChat(o){const m=me();if(!m)return;
       C.appendChild(e)}
     if(atBottom||list.some(x=>x.mine))C.scrollTop=C.scrollHeight};
   const poll=async()=>{try{add(await rpc("chat_get",{p_id:m.id,p_token:m.token,p_other:o.pid,p_after:last}))}catch(x){if(x.message==="unavailable"){toast(em(x));close()}}};
-  const send=async(body,photo)=>{try{await rpc("chat_send",{p_id:m.id,p_token:m.token,p_to:o.pid,p_body:body||null,p_photo:photo||null});await poll();sfx("tap")}catch(x){toast(em(x));if(body)I.value=body}};
+  const pend=it=>{const e=document.createElement("div");e.className="bls-m out";e.dataset.ob=it.k;e.style.opacity=".7";e.innerHTML=esc(it.body)+'<div class="bls-tm">⏳ Waiting for internet</div>';const l=C.querySelector("[data-ld]");if(l)l.remove();C.appendChild(e);C.scrollTop=C.scrollHeight};
+  const send=async(body,photo)=>{try{await rpc("chat_send",{p_id:m.id,p_token:m.token,p_to:o.pid,p_body:body||null,p_photo:photo||null});await poll();sfx("tap")}catch(x){if(x.net&&body&&!photo){const it={k:Date.now()+"_"+Math.random().toString(36).slice(2,7),to:o.pid,body};obSet(obGet().concat(it));pend(it);toast("No internet. It will send when you are back online")}else if(x.net&&photo)toast("Photos need internet. Try again when online");else{toast(em(x));if(body)I.value=body}}};
   d.querySelector("[data-s]").onclick=()=>{const t=I.value.trim();if(!t)return;I.value="";send(t)};
   I.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();d.querySelector("[data-s]").click()}};
   d.querySelector("[data-cam]").onclick=()=>{if(!o.friend)return toast("Photos only between friends. Add them as a friend first");const f=document.createElement("input");f.type="file";f.accept="image/*";
     f.onchange=async()=>{if(!f.files[0])return;try{send(null,await shrink(f.files[0],720,.72))}catch(e){toast("That photo did not work")}};f.click()};
   C.innerHTML='<div class="bls-empty" data-ld>Loading...</div>';
   poll().then(()=>{const l=C.querySelector("[data-ld]");if(l)l.textContent=msgs.length?"":"Say hi to "+o.name+"! 👋";if(msgs.length&&l)l.remove()});
-  timer=setInterval(()=>{if(!document.hidden&&d.isConnected)poll()},4000)}
+  obGet().filter(it=>it.to===o.pid).forEach(pend);window._blsChatPoll=()=>{if(d.isConnected)poll()};
+  let tick=0;timer=setInterval(()=>{tick++;if(!document.hidden&&d.isConnected&&(!RT.open||tick%5===0))poll()},4000)}
 
 /* ---------- wiring ---------- */
 function refreshLeague(){try{const t=document.querySelector(".tab.on")||document.querySelector(".tab");t&&t.click()}catch(e){}}
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#lg-board [data-pid]");if(r){e.preventDefault();openProfile(r.dataset.pid)}},true);
 function wire(){const b=$("h-inbox");if(b&&!b._w){b._w=1;b.onclick=()=>openInbox()}}
-window.BLS={av:e=>av(e,34),openInbox,openProfile,badge};
+window.BLS={av:e=>av(e,34),openInbox,openProfile,openChat,badge};
 wire();setTimeout(()=>{wire();syncPhoto();badge()},1500);
 setInterval(()=>{syncPhoto();if(!document.hidden&&!inboxEl)badge()},30000);
 setInterval(syncPhoto,5000);
