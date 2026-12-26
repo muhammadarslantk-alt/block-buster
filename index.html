@@ -1008,7 +1008,7 @@ function openHelp(){const s=document.createElement("div");s.className="bl-sheet"
 
 /* ---------- levels screen ---------- */
 function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
-  const d=document.createElement("div");d.className="bl-xpov";
+  {const _n=Date.now(),_p=window.__blxpLast||0;window.__blxpLast=_n;if(document.querySelector(".bl-xpov")||_n-(window.__blxpClosed||0)<600||_n-_p<450&&!document.querySelector(".bl-xpov")&&window.__blxpClosed&&_n-window.__blxpClosed<1500)return}const d=document.createElement("div");d.className="bl-xpov";d.dataset.t=Date.now();
   const R=100,circ=2*Math.PI*R,pct=v.need?v.into/v.need:1;const[c0,c1,c2,cg]=gemOf(lv);
   let cols="";const from=1,to=100;
   for(let l=from;l<=to;l++){const stt=l<lv?"done":l===lv?"cur":"lock";const reached=l<=lv;
@@ -1037,7 +1037,7 @@ function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
   ${isP?"":'<button class="bl-cta" data-p><div style="flex:1"><b>Go Premium</b><div style="font-size:12.5px;color:#5a3a00">2x XP, double gifts and mega gifts</div></div><span class="go">Go</span></button>'}
   </div>`;
   root().appendChild(d);
-  d.querySelector("[data-x]").onclick=()=>d.remove();
+  d.querySelector("[data-x]").onclick=()=>{const _n=Date.now(),_p=window.__blxpLast||0;window.__blxpLast=_n;if(_n-d.dataset.t<600||_n-_p<450)return;d.remove();window.__blxpClosed=_n};
   const p=d.querySelector("[data-p]");if(p)p.onclick=()=>{d.remove();const x=$("h-plan");x&&x.click()};
   const tr=d.querySelector(".bl-track");if(tr){const cur=tr.querySelector(".cur");if(cur)tr.scrollLeft=Math.max(0,cur.offsetLeft-tr.clientWidth/2+22)}}
 
