@@ -559,7 +559,7 @@ html.cg #h-plan,html.cg .prz,html.cg #br-pro,html.cg .cg-hide{display:none!impor
     <div class="perk"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a1466" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Play as long as you want</div>
     <div class="perk"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a1466" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Booster rewards with no video</div>
     <div class="perk"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a1466" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>2x XP and double level gifts</div>
-    <div class="perk"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a1466" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>8 Premium avatar frames</div>
+    <div class="perk"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a1466" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>8 Premium avatar frames, unlocked as you level up</div>
     <div id="pl-frames" style="display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:4px 0 6px;padding:6px 0;border-radius:14px;background:rgba(0,0,0,.18)"><img alt="" src="frames/ice.webp" style="width:58px;height:58px;margin:-6px -4px"><img alt="" src="frames/dragon.webp" style="width:58px;height:58px;margin:-6px -4px"><img alt="" src="frames/jade.webp" style="width:58px;height:58px;margin:-6px -4px"><img alt="" src="frames/diamond.webp" style="width:58px;height:58px;margin:-6px -4px"><img alt="" src="frames/storm.webp" style="width:58px;height:58px;margin:-6px -4px"><img alt="" src="frames/sakura.webp" style="width:58px;height:58px;margin:-6px -4px"><img alt="" src="frames/galaxy.webp" style="width:58px;height:58px;margin:-6px -4px"><img alt="" src="frames/cyber.webp" style="width:58px;height:58px;margin:-6px -4px"></div>
   </div>
   <button class="plan-opt" data-plan="week"><span class="pn"><b>Weekly</b><small>Renews every week</small></span><span class="pr">3.99 AED</span></button>
@@ -933,6 +933,8 @@ window.BLGemSvg=gemSvg;
 const KINDS=["hammer","bomb","hand"],ICO={hammer:"🔨",bomb:"💣",hand:"✋"};
 function giftFor(lv,premRow){if(premRow){if(lv%10===0)return{all:true,n:3,mega:true};if(lv%5===0)return{all:true,n:2};return{k:KINDS[(lv+1)%3],n:2}}if(lv%5===0)return{all:true,n:1};return{k:KINDS[lv%3],n:1}}
 const FRLV={5:['bronze','Bronze'],10:['silver','Silver'],20:['emerald','Emerald'],30:['gold','Gold Star'],45:['steel','Steel Shield'],60:['crystal','Royal Crystal']};
+const PRLV={5:['ice','Ice Crystal'],10:['dragon','Neon Dragon'],20:['jade','Jade Dragon'],30:['diamond','Black Diamond'],45:['storm','Lightning Storm'],60:['sakura','Sakura'],75:['galaxy','Galaxy'],90:['cyber','Cyber Neon']};
+function prCell(l,got,lock){const f=PRLV[l];return '<img alt="" src="frames/'+f[0]+'.webp" style="width:36px;height:36px;margin:-3px 0 -4px'+(lock?';filter:grayscale(.6) brightness(.7)':'')+'">'+(got?'<small style="color:#7DF0B4">✓</small>':lock?'<small>🔒</small>':'<small style="color:#FFD966">Frame</small>')}
 function frCell(l,done){const f=FRLV[l];return '<img alt="" src="frames/'+f[0]+'.webp" style="width:40px;height:40px;margin:-4px">'+(done?'<small style="color:#7DF0B4">✓</small>':'<small>Frame</small>')}
 function giftHtml(g){return g.mega?'💎<small>×9</small>':g.all?'🎁<small>×'+(3*g.n)+'</small>':ICO[g.k]+'<small>+'+g.n+'</small>'}
 function giveGift(g){if(!window.__blsGift)return;if(g.all){KINDS.forEach(k=>window.__blsGift(k,g.n||1))}else window.__blsGift(g.k,g.n||1)}
@@ -994,7 +996,7 @@ function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
     const fg=giftFor(l,false),pg=giftFor(l,true);
     const fc=l<lv||(l===lv&&l>1)?"✓":giftHtml(fg);
     const pc=reached&&l>1?(isP?"✓":"🔒"):giftHtml(pg);
-    cols+=`<div class="bl-col ${stt}"><div class="bl-cell${FRLV[l]?" fr":""}">${l===1?"⭐":FRLV[l]?frCell(l,l<lv||(l===lv&&l>1)):fc}</div><div>${gemSvg(l,38)}</div><div class="bl-cell pr${reached&&!isP?" no":""}">${l===1?"⭐":pc}</div></div>`}
+    cols+=`<div class="bl-col ${stt}"><div class="bl-cell${FRLV[l]?" fr":""}">${l===1?"⭐":FRLV[l]?frCell(l,l<lv||(l===lv&&l>1)):fc}</div><div>${gemSvg(l,38)}</div><div class="bl-cell pr${reached&&!isP?" no":""}${PRLV[l]?" fr":""}">${l===1?"⭐":PRLV[l]?prCell(l,reached&&isP,reached&&!isP):pc}</div></div>`}
   const nl=Math.min(100,lv+1),ng=giftFor(nl,false);
   d.innerHTML=`<div style="display:flex;align-items:center"><button class="bl-back" data-x aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bl-ttl" style="flex:1;margin-right:42px">LEVEL</div></div>
   <div class="bl-scroll">
@@ -1011,7 +1013,7 @@ function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
   <div style="margin-top:10px"><span class="bl-lbl">Free gift</span></div>
   <div class="bl-track">${cols}</div>
   <div><span class="bl-lbl p">👑 Premium: double gifts + 💎 mega gift every 10 levels</span></div>
-  ${lv<100?`<div class="bl-nxt"><div class="bl-gift">${ng.all?"🎁":ICO[ng.k]}</div><div style="flex:1"><b>Next: Level ${nl}</b>${(()=>{const pg=giftFor(nl,true),pc=pg.all?3*pg.n:pg.n;return `<div class="bl-mut">${FRLV[nl]?"🖼️ "+FRLV[nl][1]+" frame + ":""}${ng.all?"3 boosters":"1 booster"} · <span style="color:#FFD966">👑 Premium: +${pc} more</span></div>`})()}</div><span class="bl-g">${(v.need-v.into).toLocaleString()} XP</span></div>`:""}
+  ${lv<100?`<div class="bl-nxt"><div class="bl-gift">${ng.all?"🎁":ICO[ng.k]}</div><div style="flex:1"><b>Next: Level ${nl}</b>${(()=>{const pg=giftFor(nl,true),pc=pg.all?3*pg.n:pg.n;return `<div class="bl-mut">${FRLV[nl]?"🖼️ "+FRLV[nl][1]+" frame + ":""}${ng.all?"3 boosters":"1 booster"} · <span style="color:#FFD966">👑 Premium: +${pc} more${PRLV[nl]?" + "+PRLV[nl][1]+" frame":""}</span></div>`})()}</div><span class="bl-g">${(v.need-v.into).toLocaleString()} XP</span></div>`:""}
   ${lv<100?(()=>{const nt=Math.min(100,lv+1);return `<div class="bl-nxt" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)"><div style="display:flex;align-items:center;gap:4px;flex:none">${gemSvg(lv,40)}<span style="color:#A89CD8;font-size:18px">›</span>${gemSvg(nt,40)}</div><div style="flex:1"><b>Every level, a new gem colour</b><div class="bl-mut">Next colour at Level ${nt}</div></div></div>`})():""}
   ${isP?"":'<button class="bl-cta" data-p><div style="flex:1"><b>Go Premium</b><div style="font-size:12.5px;color:#5a3a00">2x XP, double gifts and mega gifts</div></div><span class="go">Go</span></button>'}
   </div>`;
@@ -1201,8 +1203,8 @@ init();setTimeout(init,1200);
     {id:"rainbow",n:"Rainbow",t:"free",how:"Free"},
     {id:"bronze",n:"Bronze",t:"level",lv:5},{id:"silver",n:"Silver",t:"level",lv:10},{id:"emerald",n:"Emerald",t:"level",lv:20},
     {id:"gold",n:"Gold Star",t:"level",lv:30},{id:"steel",n:"Steel Shield",t:"level",lv:45},{id:"crystal",n:"Royal Crystal",t:"level",lv:60},
-    {id:"ice",n:"Ice Crystal",t:"prem"},{id:"dragon",n:"Neon Dragon",t:"prem"},{id:"jade",n:"Jade Dragon",t:"prem"},{id:"diamond",n:"Black Diamond",t:"prem"},
-    {id:"storm",n:"Lightning Storm",t:"prem"},{id:"sakura",n:"Sakura",t:"prem"},{id:"galaxy",n:"Galaxy",t:"prem"},{id:"cyber",n:"Cyber Neon",t:"prem"},
+    {id:"ice",n:"Ice Crystal",t:"prem",lv:5},{id:"dragon",n:"Neon Dragon",t:"prem",lv:10},{id:"jade",n:"Jade Dragon",t:"prem",lv:20},{id:"diamond",n:"Black Diamond",t:"prem",lv:30},
+    {id:"storm",n:"Lightning Storm",t:"prem",lv:45},{id:"sakura",n:"Sakura",t:"prem",lv:60},{id:"galaxy",n:"Galaxy",t:"prem",lv:75},{id:"cyber",n:"Cyber Neon",t:"prem",lv:90},
     {id:"champion",n:"Champion League #1",t:"rank",k:"global1",how:"Global #1"},{id:"king",n:"Royal King",t:"rank",k:"country1",how:"Country #1"},
     {id:"angel",n:"Angel Wings",t:"rank",k:"weekly1",how:"Weekly #1"},{id:"phoenix",n:"Phoenix Fire",t:"ach",how:"Collect all 60 animals"}];
   const SEC=[["free","🌈 Free","#2EE59D"],["level","⭐ Level rewards","#2EE59D"],["prem","👑 Premium","#FFD60A"],["rank","🏆 Ranking rewards","#FF9CD0"],["ach","🦁 Animal reward","#FF9CD0"]];
@@ -1217,11 +1219,11 @@ init();setTimeout(init,1200);
   function level(){try{const L=window.BLLevels;return L.lvOf(L.state().xp).lv}catch(e){return 1}}
   function prem(){try{return !!(window.__blsPrem&&window.__blsPrem())}catch(e){return false}}
   function animals(){const c=st().coll||{};return Object.keys(c).filter(k=>c[k]>0).length}
-  function unlocked(f){if(f.t==="free")return true;if(f.t==="level")return level()>=f.lv;if(f.t==="prem")return prem();if(f.t==="rank")return !!rk[f.k];if(f.t==="ach")return animals()>=60;return false}
-  function howTxt(f){return f.t==="level"?"Level "+f.lv:f.t==="prem"?"Premium":f.how}
+  function unlocked(f){if(f.t==="free")return true;if(f.t==="level")return level()>=f.lv;if(f.t==="prem")return prem()&&level()>=f.lv;if(f.t==="rank")return !!rk[f.k];if(f.t==="ach")return animals()>=60;return false}
+  function howTxt(f){return f.t==="level"?"Level "+f.lv:f.t==="prem"?"👑 Premium · Lv "+f.lv:f.how}
   async function rpc(fn,a){const r=await fetch(API+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(a)});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||"net");return j}
   async function choose(f,d){
-    if(!unlocked(f)){toast(f.t==="prem"?"Get Premium to use this frame":f.t==="level"?"Reach Level "+f.lv+" to unlock":f.t==="rank"?"Be "+f.how+" in the League to unlock":"Collect all 60 animals to unlock");return}
+    if(!unlocked(f)){toast(f.t==="prem"?(prem()?"Reach Level "+f.lv+" to unlock":"Get Premium, then reach Level "+f.lv):f.t==="level"?"Reach Level "+f.lv+" to unlock":f.t==="rank"?"Be "+f.how+" in the League to unlock":"Collect all 60 animals to unlock");return}
     const p=st().profile,s=st();const id=f.id==="rainbow"?"":f.id;
     if(p&&p.id&&p.token){try{await rpc("set_frame",{p_id:p.id,p_token:p.token,p_frame:id||null,p_pid:s.pid||null,p_sec:s.psec||null})}catch(e){toast(/need_premium/.test(e.message)?"Premium is needed for this frame":/need_rank/.test(e.message)?"You need to be #1 for this frame":"Could not save. Try again");return}}
     try{localStorage.setItem(LS,id)}catch(e){}
