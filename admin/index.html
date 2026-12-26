@@ -18,6 +18,8 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 .bar{height:70px;display:flex;align-items:flex-end;gap:5px;margin-top:6px}.bar i{flex:1;background:linear-gradient(#29D3FF,#9B6BFF);border-radius:4px 4px 0 0}
 
 .tabs b{cursor:pointer}.btn{cursor:pointer;border:0;font:inherit}.hide{display:none!important}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}.sw b{display:block;font-size:14px}.sw small{font-size:11.5px;color:#cbbdff}.sw input[type=checkbox]{width:44px;height:26px;accent-color:#2EE59D}
+.rep{padding:10px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.rep .ch{background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px;margin:6px 0;max-height:150px;overflow:auto;font-size:12px}.rep .ch div{padding:2px 0}.rep .ch .rp{color:#FF9CB8}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#2a1466;padding:10px 16px;border-radius:12px;font-weight:700;display:none}
 .pidin{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 10px;font:inherit;width:130px}
 </style></head><body>
@@ -28,7 +30,7 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 <div style="color:#cbbdff;font-size:13px;margin-top:8px">Check your Gmail (and Spam).</div></div></div>
 <div id="v-app" class="wrap hide">
 <h1>📊 Admin <small>Only you</small> <span id="out" style="margin-left:auto;font-size:13px;color:#cbbdff;cursor:pointer">Log out</span></h1>
-<div class="tabs"><b data-t="ov" class="on">Overview</b><b data-t="msg">Messages <span id="mcount"></span></b><b data-t="gift">Gift codes</b></div>
+<div class="tabs"><b data-t="ov" class="on">Overview</b><b data-t="msg">Messages <span id="mcount"></span></b><b data-t="gift">Gift codes</b><b data-t="chat">Chat safety <span id="rcount"></span></b></div>
 <div id="t-ov">
 <div class="grid">
 <div class="k"><div class="n" id="s-players">-</div><div class="l">Players in League</div><div class="d" id="s-new"></div></div>
@@ -47,6 +49,16 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 <div class="card"><h3>Give Premium by Player ID</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="pidin" id="gpid" placeholder="AZ-XXXXXX"><input id="gpd" class="pidin" type="number" inputmode="numeric" min="1" max="3650" value="30" style="width:70px;text-align:center"> days<button class="btn" id="ggive">Give</button></div>
 <div style="font-size:12px;color:#cbbdff;margin-top:8px">The Player ID is in the game: Settings → Account.</div></div>
 <div class="card"><h3 style="display:flex;align-items:center">Codes made <button class="btn s" id="gdelall" style="margin-left:auto;font-size:12px;padding:6px 10px;background:#FF4D72;color:#fff">Delete all</button></h3><div id="glist"></div></div>
+</div><div id="t-chat" class="hide">
+<div class="grid"><div class="k"><div class="n" id="c-rep">-</div><div class="l">Open reports</div></div><div class="k"><div class="n" id="c-ban">-</div><div class="l">Chat-banned players</div></div><div class="k"><div class="n" id="c-msgs">-</div><div class="l">Messages stored</div></div><div class="k"><div class="n" id="c-ph">-</div><div class="l">Photos stored now</div></div></div>
+<div class="card"><h3>Chat settings</h3>
+<label class="sw"><span><b>Chat on</b><small>Players can send messages</small></span><input type="checkbox" id="c-on"></label>
+<label class="sw"><span><b>Photos on</b><small>Friends can send photos</small></span><input type="checkbox" id="c-pon"></label>
+<div class="sw"><span><b>Photos disappear after</b><small>Deleted from the server too</small></span><select id="c-ttl"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="180">3 hours</option><option value="720">12 hours</option><option value="1440">24 hours</option></select></div>
+<div class="sw"><span><b>Messages to strangers</b><small>Before they reply or accept</small></span><select id="c-str"><option value="0">0 (friends only)</option><option value="1">1</option><option value="3">3</option><option value="5">5</option></select></div>
+<div style="margin-top:8px"><b style="font-size:13px">Privacy message players see</b><textarea id="c-txt" maxlength="600" rows="5" style="width:100%;box-sizing:border-box;margin-top:6px;border-radius:12px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13px;padding:8px"></textarea></div>
+<div style="display:flex;gap:6px;margin-top:8px"><button class="btn" id="c-save">Save settings</button><button class="btn s" id="c-purge" style="background:#FF4D72;color:#fff">Delete all photos now</button></div></div>
+<div class="card"><h3>Reports</h3><div id="c-list"><div style="color:#cbbdff;font-size:13px">No reports.</div></div></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -59,7 +71,7 @@ function logout(){T='';sessionStorage.removeItem('blA');$('v-app').classList.add
 $('out').onclick=logout;
 $('send').onclick=async()=>{$('send').disabled=true;try{await call('send_code');$('l1').classList.add('hide');$('l2').classList.remove('hide');$('code').focus();toast('Code sent to your Gmail');}catch(e){toast(e.message==='wait'?'Wait 1 minute, then try again':'Could not send. Try again');}finally{$('send').disabled=false;}};
 $('login').onclick=async()=>{try{const j=await call('login',{code:$('code').value.trim()});T=j.token;sessionStorage.setItem('blA',T);show();}catch(e){toast({wrong_code:'Wrong code',expired:'Code expired, send a new one',too_many:'Too many tries'}[e.message]||'Could not log in');}};
-document.querySelectorAll('.tabs b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs b').forEach(x=>x.classList.toggle('on',x===b));['ov','msg','gift'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='msg')loadMsgs();if(b.dataset.t==='gift')loadGifts();});
+document.querySelectorAll('.tabs b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs b').forEach(x=>x.classList.toggle('on',x===b));['ov','msg','gift','chat'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='msg')loadMsgs();if(b.dataset.t==='gift')loadGifts();});
 async function show(){$('v-login').classList.add('hide');$('v-app').classList.remove('hide');try{const s=await call('stats');
 $('s-players').textContent=s.players;$('s-new').textContent='+'+s.new_today+' today';$('s-today').textContent=s.played_today;$('s-prem').textContent=s.premium_now;$('s-prem2').textContent=s.prem_ziina+' via Ziina';$('s-msg').textContent=s.msgs_new;$('s-msg2').textContent=s.msgs_premium?s.msgs_premium+' about Premium':'';$('mcount').textContent=s.msgs_new||'';
 const mx=Math.max(1,...(s.days||[]).map(d=>d.c));$('bars').innerHTML=(s.days||[]).map(d=>'<i title="'+d.d+': '+d.c+'" style="height:'+Math.max(4,d.c/mx*100)+'%"></i>').join('');
@@ -78,4 +90,14 @@ $('gmake').onclick=async()=>{try{const j=await call('make_gift',{days:Math.max(1
 $('gcopy').onclick=()=>{const c=$('gcode').textContent;if(c.length<5)return;navigator.clipboard.writeText(c).then(()=>toast('Copied'),()=>toast(c));};
 $('ggive').onclick=async()=>{const p=$('gpid').value.trim();if(!p)return toast('Enter a Player ID');if(!confirm('Give '+($('gpd').value+' days')+' Premium to '+p+'?'))return;try{await call('give',{pid:p,days:Math.max(1,Math.min(3650,parseInt($('gpd').value)||30))});toast('Premium given');$('gpid').value='';}catch(e){toast(e.message==='bad_pid'?'That Player ID looks wrong':'Could not give');}};
 if(T)show();
+
+async function loadChat(){try{const r=await call('chat_settings');const st=r.settings||{};$('c-on').checked=st.chat_on!==false;$('c-pon').checked=st.photos_on!==false;$('c-ttl').value=String(st.photo_ttl_min||60);$('c-str').value=String(st.strangers_msgs??3);$('c-txt').value=st.privacy_text||'';
+ $('c-rep').textContent=r.stats.reports;$('c-ban').textContent=r.stats.banned;$('c-msgs').textContent=r.stats.msgs;$('c-ph').textContent=r.stats.photos;$('rcount').textContent=r.stats.reports?'('+r.stats.reports+')':'';
+ const L=(await call('reports')).list||[];$('c-list').innerHTML=L.length?L.map(x=>'<div class="rep"><div style="display:flex;justify-content:space-between;color:#cbbdff;font-size:11px"><span>'+new Date(x.created_at).toLocaleString()+'</span><span>'+(x.done?'✓ done':'NEW')+'</span></div><div><b class="gold">'+esc(x.reporter_name||'?')+'</b> reported <b style="color:#FF9CB8">'+esc(x.target_name||'?')+'</b> · '+x.target_reports+' report(s)'+(x.target_banned?' · <b style="color:#FF4D72">chat banned</b>':'')+'</div>'+(x.reason?'<div style="margin-top:4px">“'+esc(x.reason)+'”</div>':'')+'<div class="ch">'+((x.chat||[]).map(m=>'<div class="'+(m.from==='reported'?'rp':'')+'"><b>'+(m.from==='reported'?esc(x.target_name):esc(x.reporter_name))+':</b> '+esc(m.body)+'</div>').join('')||'<i>No chat between them.</i>')+'</div><div style="display:flex;gap:6px">'+(x.done?'':'<button class="btn s" data-rd="'+x.id+'">Mark done</button>')+'<button class="btn" style="background:'+(x.target_banned?'#2EE59D':'#FF4D72')+';color:#fff" data-ban="'+x.target+'" data-b="'+(x.target_banned?0:1)+'">'+(x.target_banned?'Allow chat again':'Ban from chat')+'</button></div></div>').join(''):'<div style="color:#cbbdff;font-size:13px">No reports. 🎉</div>';
+ $('c-list').querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{await call('report_done',{id:+b.dataset.rd});loadChat()});
+ $('c-list').querySelectorAll('[data-ban]').forEach(b=>b.onclick=async()=>{await call('chat_ban',{player:b.dataset.ban,ban:b.dataset.b==='1'});toast(b.dataset.b==='1'?'Banned from chat':'Chat allowed');loadChat()});
+}catch(e){toast('Could not load chat settings')}}
+$('c-save').onclick=async()=>{try{await call('chat_settings_set',{settings:{chat_on:$('c-on').checked,photos_on:$('c-pon').checked,photo_ttl_min:+$('c-ttl').value,strangers_msgs:+$('c-str').value,privacy_text:$('c-txt').value}});toast('Saved');loadChat()}catch(e){toast('Could not save')}};
+$('c-purge').onclick=async()=>{if(!confirm('Delete every chat photo now? This cannot be undone.'))return;try{const r=await call('purge_photos');toast('Deleted '+r.n+' photos');loadChat()}catch(e){toast('Could not delete')}};
+document.querySelector('[data-t="chat"]').addEventListener('click',loadChat);
 </script></body></html>
