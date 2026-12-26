@@ -859,6 +859,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)badge()});
 .bl-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:44px;position:relative}
 .bl-cell{width:38px;height:42px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;line-height:1;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12)}
 .bl-cell small{font-size:9px;font-weight:700;color:#fff;line-height:1}
+.bl-cell.fr{width:42px;height:42px;opacity:1!important;background:linear-gradient(180deg,rgba(255,214,10,.22),rgba(255,214,10,.06));border-color:rgba(255,214,10,.6);overflow:visible}
 .bl-cell.pr{background:linear-gradient(180deg,rgba(255,217,102,.42),rgba(232,163,23,.18));border-color:rgba(255,217,102,.8);box-shadow:0 0 10px rgba(255,200,60,.35);width:40px;height:46px}.bl-cell.pr small{color:#FFE48A}
 .bl-col.lock .bl-cell{opacity:.55}.bl-col.cur .bl-cell{box-shadow:0 0 0 2px #FF7AC2,0 0 12px rgba(255,122,194,.6)}
 .bl-col.done .bl-cell{background:linear-gradient(180deg,rgba(92,240,178,.25),rgba(24,178,106,.12));border-color:rgba(92,240,178,.5);color:#7DF0B4;font-size:15px;font-weight:700}
@@ -927,6 +928,8 @@ window.BLGemSvg=gemSvg;
 /* gifts: what each level gives */
 const KINDS=["hammer","bomb","hand"],ICO={hammer:"🔨",bomb:"💣",hand:"✋"};
 function giftFor(lv,premRow){if(premRow){if(lv%10===0)return{all:true,n:3,mega:true};if(lv%5===0)return{all:true,n:2};return{k:KINDS[(lv+1)%3],n:2}}if(lv%5===0)return{all:true,n:1};return{k:KINDS[lv%3],n:1}}
+const FRLV={5:['bronze','Bronze'],10:['silver','Silver'],20:['emerald','Emerald'],30:['gold','Gold Star'],45:['steel','Steel Shield'],60:['crystal','Royal Crystal']};
+function frCell(l,done){const f=FRLV[l];return '<img alt="" src="frames/'+f[0]+'.webp" style="width:40px;height:40px;margin:-4px">'+(done?'<small style="color:#7DF0B4">✓</small>':'<small>Frame</small>')}
 function giftHtml(g){return g.mega?'💎<small>×9</small>':g.all?'🎁<small>×'+(3*g.n)+'</small>':ICO[g.k]+'<small>+'+g.n+'</small>'}
 function giveGift(g){if(!window.__blsGift)return;if(g.all){KINDS.forEach(k=>window.__blsGift(k,g.n||1))}else window.__blsGift(g.k,g.n||1)}
 
@@ -987,7 +990,7 @@ function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
     const fg=giftFor(l,false),pg=giftFor(l,true);
     const fc=l<lv||(l===lv&&l>1)?"✓":giftHtml(fg);
     const pc=reached&&l>1?(isP?"✓":"🔒"):giftHtml(pg);
-    cols+=`<div class="bl-col ${stt}"><div class="bl-cell">${l===1?"⭐":fc}</div><div>${gemSvg(l,38)}</div><div class="bl-cell pr${reached&&!isP?" no":""}">${l===1?"⭐":pc}</div></div>`}
+    cols+=`<div class="bl-col ${stt}"><div class="bl-cell${FRLV[l]?" fr":""}">${l===1?"⭐":FRLV[l]?frCell(l,l<lv||(l===lv&&l>1)):fc}</div><div>${gemSvg(l,38)}</div><div class="bl-cell pr${reached&&!isP?" no":""}">${l===1?"⭐":pc}</div></div>`}
   const nl=Math.min(100,lv+1),ng=giftFor(nl,false);
   d.innerHTML=`<div style="display:flex;align-items:center"><button class="bl-back" data-x aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bl-ttl" style="flex:1;margin-right:42px">LEVEL</div></div>
   <div class="bl-scroll">
@@ -1004,7 +1007,7 @@ function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
   <div style="margin-top:10px"><span class="bl-lbl">Free gift</span></div>
   <div class="bl-track">${cols}</div>
   <div><span class="bl-lbl p">👑 Premium: double gifts + 💎 mega gift every 10 levels</span></div>
-  ${lv<100?`<div class="bl-nxt"><div class="bl-gift">${ng.all?"🎁":ICO[ng.k]}</div><div style="flex:1"><b>Next: Level ${nl}</b>${(()=>{const pg=giftFor(nl,true),pc=pg.all?3*pg.n:pg.n;return `<div class="bl-mut">${ng.all?"3 boosters":"1 booster"} · <span style="color:#FFD966">👑 Premium: +${pc} more</span></div>`})()}</div><span class="bl-g">${(v.need-v.into).toLocaleString()} XP</span></div>`:""}
+  ${lv<100?`<div class="bl-nxt"><div class="bl-gift">${ng.all?"🎁":ICO[ng.k]}</div><div style="flex:1"><b>Next: Level ${nl}</b>${(()=>{const pg=giftFor(nl,true),pc=pg.all?3*pg.n:pg.n;return `<div class="bl-mut">${FRLV[nl]?"🖼️ "+FRLV[nl][1]+" frame + ":""}${ng.all?"3 boosters":"1 booster"} · <span style="color:#FFD966">👑 Premium: +${pc} more</span></div>`})()}</div><span class="bl-g">${(v.need-v.into).toLocaleString()} XP</span></div>`:""}
   ${lv<100?(()=>{const nt=Math.min(100,lv+1);return `<div class="bl-nxt" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)"><div style="display:flex;align-items:center;gap:4px;flex:none">${gemSvg(lv,40)}<span style="color:#A89CD8;font-size:18px">›</span>${gemSvg(nt,40)}</div><div style="flex:1"><b>Every level, a new gem colour</b><div class="bl-mut">Next colour at Level ${nt}</div></div></div>`})():""}
   ${isP?"":'<button class="bl-cta" data-p><div style="flex:1"><b>Go Premium</b><div style="font-size:12.5px;color:#5a3a00">2x XP, double gifts and mega gifts</div></div><span class="go">Go</span></button>'}
   </div>`;
@@ -1241,8 +1244,15 @@ init();setTimeout(init,1200);
     const cur=mine();a.style.flex="none";a.style.margin=cur&&H[cur]?"0 4px":"";const nx=a.nextElementSibling;if(nx){nx.style.minWidth="0";nx.style.overflow="hidden";nx.querySelectorAll("div").forEach(d=>{d.style.whiteSpace="nowrap";d.style.overflow="hidden";d.style.textOverflow="ellipsis"})}if(cur&&H[cur])a.insertAdjacentHTML("beforeend",frameHtml(cur,52))}
   function card(){own("lg-av");const a=document.getElementById("sp-av");if(!a)return;const old=document.getElementById("blf-card");if(old)old.remove();own("sp-av");
     let b=document.getElementById("blf-open");if(!b){const e=document.getElementById("sp-edit");if(!e)return;b=document.createElement("button");b.id="blf-open";b.className=e.className;b.textContent="Frame";b.setAttribute("style",e.getAttribute("style")||"");b.style.marginRight="8px";e.parentNode.insertBefore(b,e);b.onclick=open}}
+  function collCard(){const n=document.getElementById("coll-n");if(!n)return;let c=document.getElementById("blf-coll");
+    if(!c){c=document.createElement("div");c.id="blf-coll";n.after(c)}
+    const got=animals(),done=got>=60,inUse=mine()==="phoenix";
+    c.setAttribute("style","display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding:10px 12px;border-radius:16px;text-align:left;background:linear-gradient(135deg,rgba(255,90,30,.25),rgba(255,190,40,.12));border:1px solid rgba(255,140,60,.55)");
+    c.innerHTML='<span style="position:relative;display:inline-flex;width:60px;height:60px;flex:none;align-items:center;justify-content:center;margin:4px 8px">'+photoHtml(38)+frameHtml("phoenix",38)+'</span></span><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">🔥 Phoenix Fire frame</div><div style="font-size:13px;color:#FFD9B0;margin-top:2px">'+(done?(inUse?"✓ Unlocked and in use":"✓ Unlocked! Use it in Settings → Frame"):"Collect all 60 animals to unlock it · "+got+"/60")+'</div></div>'+(done&&!inUse?'<button id="blf-coll-use" style="flex:none;border:none;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;background:linear-gradient(180deg,#FFE36B,#FFC300);color:#3a1a00;cursor:pointer">Use</button>':'');
+    const u=document.getElementById("blf-coll-use");if(u)u.onclick=()=>{const ov=document.getElementById("ov-coll");if(ov)ov.hidden=true;open()}}
   window.BLFrames={html:frameHtml,pad:framePad,mine,open,card};
   const s=document.getElementById("settings");if(s){card();new MutationObserver(()=>{if(!s.hidden)card()}).observe(s,{attributes:true,attributeFilter:["hidden"]})}
+  const oc=document.getElementById("ov-coll");if(oc)new MutationObserver(()=>{if(!oc.hidden)collCard()}).observe(oc,{attributes:true,attributeFilter:["hidden"]});
   ["ov-league","lg-av","sp-av"].forEach(id=>{const e=document.getElementById(id);if(e)new MutationObserver(()=>{if(!e._blf){e._blf=1;try{own("lg-av");own("sp-av")}finally{setTimeout(()=>e._blf=0,0)}}}).observe(e,{attributes:true,attributeFilter:["hidden"],childList:true})});
 })();
 </script>
