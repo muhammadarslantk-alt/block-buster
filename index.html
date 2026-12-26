@@ -1004,7 +1004,7 @@ function openHelp(){const s=document.createElement("div");s.className="bl-sheet"
   <button data-h="x" style="width:100%;height:50px;border-radius:18px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px;margin-top:4px">Close</button></div>`;
   root().appendChild(s);
   s.onclick=e=>{const b=e.target.closest("[data-h]");if(e.target===s){s.remove();return}if(!b)return;const h=b.dataset.h;s.remove();
-    if(h==="how"){const x=$("h-how");x&&x.click()}else if(h==="lv")openLevels();else if(h==="contact"){const x=$("ft-help")||$("st-help");x&&x.click()}else if(h==="privacy"){window.open("privacy.html","_blank")}}}
+    if(h==="how"){const x=$("h-how");x&&x.click()}else if(h==="lv")openLevels();else if(h==="contact"){const x=$("ft-help")||$("st-help");x&&x.click()}else if(h==="privacy"){const x=document.querySelector(".doc-b[data-doc=privacy]");x&&x.click()}}}
 
 /* ---------- levels screen ---------- */
 function openLevels(){const v=lvOf(S.xp),lv=v.lv,isP=prem();
