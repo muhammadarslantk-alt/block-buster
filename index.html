@@ -780,7 +780,7 @@ async function openProfile(pid){const m=me();
     if(p.friend==="sent")return;e.currentTarget.disabled=true;
     try{if(p.friend==="received"){await rpc("friend_respond",{p_id:m.id,p_token:m.token,p_from:p.pid,p_accept:true});p.friend="friends";toast("You are now friends!")}
       else{p.friend=await rpc("friend_request",{p_id:m.id,p_token:m.token,p_target:p.pid});toast(p.friend==="friends"?"You are now friends!":"Friend request sent")}draw();badge()}catch(x){toast(em(x));e.currentTarget.disabled=false}};
-  d.querySelector("[data-msg]").onclick=()=>{if(!me())return toast("Join the League first");openChat({pid:p.pid,name:p.name,country:p.country,thumb:p.photo,friend:p.friend==="friends",online:p.online})}};
+  d.querySelector("[data-msg]").onclick=()=>{if(!me())return joinAsk();openChat({pid:p.pid,name:p.name,country:p.country,thumb:p.photo,friend:p.friend==="friends",online:p.online})}};
   draw()}
 function confirmTap(b,t){if(b.dataset.arm){b.dataset.arm="";return true}const o=b.innerHTML;b.dataset.arm="1";b.textContent=t;setTimeout(()=>{if(b.dataset.arm){b.dataset.arm="";b.innerHTML=o}},3000);return false}
 function reportSheet(p,done){const r=root(),s=document.createElement("div");s.className="bls-sheet";
@@ -789,10 +789,49 @@ function reportSheet(p,done){const r=root(),s=document.createElement("div");s.cl
   const go=async fn=>{if(!m)return toast("Join the League first");try{if(fn==="r")await rpc("report_player",{p_id:m.id,p_token:m.token,p_target:p.pid,p_reason:s.querySelector("textarea").value});else await rpc("block_player",{p_id:m.id,p_token:m.token,p_target:p.pid});s.remove();toast(fn==="r"?"Reported. Thank you":"Blocked");done&&done()}catch(x){toast(em(x))}};
   s.querySelector("[data-r]").onclick=()=>go("r");s.querySelector("[data-b]").onclick=()=>go("b");s.querySelector("[data-c]").onclick=()=>s.remove();s.onclick=e=>{if(e.target===s)s.remove()}}
 
+/* ---------- join to chat popup ---------- */ function joinAsk(){const o=document.getElementById("ov-joinask");if(o)o.remove();if(!document.getElementById("ja-css")){const c=document.createElement("style");c.id="ja-css";c.textContent=`
+#ov-joinask{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,3,28,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:jaFade .25s ease-out}
+#ov-joinask.out{animation:jaFade .2s ease-in reverse forwards}
+.ja-card{position:relative;width:100%;max-width:370px;border-radius:30px;padding:22px 20px 16px;text-align:center;color:#fff;background:linear-gradient(165deg,#5B2BD6 0%,#3A1898 45%,#22105E 100%);box-shadow:0 0 0 2px rgba(255,255,255,.14) inset,0 24px 60px rgba(0,0,0,.55),0 0 80px rgba(124,77,255,.35);overflow:hidden;animation:jaPop .5s cubic-bezier(.2,1.5,.35,1)}
+.ja-card:before{content:"";position:absolute;left:-30%;top:-60%;width:160%;height:90%;background:radial-gradient(closest-side,rgba(255,255,255,.18),transparent);pointer-events:none}
+.ja-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+.ja-art{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;margin:34px auto 12px;padding:12px;border-radius:22px;background:rgba(0,0,0,.18);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset}
+.ja-row{display:flex;align-items:flex-end;gap:8px;opacity:0}
+.ja-row.a{animation:jaIn .45s cubic-bezier(.2,1.6,.4,1) .3s forwards}
+.ja-row.b{justify-content:flex-end;animation:jaIn .45s cubic-bezier(.2,1.6,.4,1) .8s forwards}
+.ja-av{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 4px 0 rgba(0,0,0,.25)}
+.ja-av.a{background:linear-gradient(180deg,#FF8FB8,#FF4D8D);animation:jaBob 2.6s ease-in-out infinite}
+.ja-av.b{background:linear-gradient(180deg,#7DF0B4,#18B26A);animation:jaBob 2.6s ease-in-out .9s infinite}
+.ja-bb{padding:9px 14px;border-radius:18px;font-weight:800;font-size:16px;color:#2a1466;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.ja-row.a .ja-bb{background:#fff;border-bottom-left-radius:5px}
+.ja-row.b .ja-bb{background:#FFD60A;border-bottom-right-radius:5px}
+.ja-typ{display:inline-flex;gap:4px;margin-left:2px;vertical-align:middle}.ja-typ b{width:6px;height:6px;border-radius:50%;background:#2a1466;opacity:.5;animation:jaTyp 1s ease-in-out infinite}.ja-typ b:nth-child(2){animation-delay:.15s}.ja-typ b:nth-child(3){animation-delay:.3s}
+@keyframes jaTyp{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-4px);opacity:.9}}
+.ja-t{font-size:30px;font-weight:900;margin:4px 0 6px;letter-spacing:.3px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.ja-s{color:#D9CCFF;font-size:15.5px;line-height:1.4;margin:0 6px 14px}
+.ja-f{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;margin-top:8px;font-size:15.5px;font-weight:700;opacity:0;animation:jaRow .4s ease-out forwards}
+.ja-f i{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px}
+.ja-f small{display:block;font-weight:500;font-size:12.5px;color:#CBBDFF;margin-top:1px}
+.ja-go{position:relative;overflow:hidden;width:100%;height:62px;margin-top:16px;border-radius:20px;font-size:23px;font-weight:900;color:#3a1d00;background:linear-gradient(180deg,#FFF06A,#FFC400 55%,#FF9F1C);box-shadow:0 6px 0 #C46A00,0 12px 24px rgba(255,170,0,.35),inset 0 2px 0 rgba(255,255,255,.7);transition:transform .08s,box-shadow .08s;animation:jaGlow 2s ease-in-out infinite}
+.ja-go:active{transform:translateY(5px);box-shadow:0 1px 0 #C46A00}
+.ja-go:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:jaShine 2.6s ease-in-out 1s infinite}
+.ja-no{margin-top:10px;background:none;color:#CBBDFF;font-size:15px;font-weight:700;padding:6px 14px}
+@keyframes jaFade{from{opacity:0}to{opacity:1}}
+@keyframes jaPop{0%{transform:scale(.7) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes jaIn{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes jaFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes jaBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes jaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes jaRow{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes jaGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
+@keyframes jaShine{0%{left:-60%}60%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#ov-joinask *{animation:none!important;opacity:1!important}}`;document.head.appendChild(c)}
+const w=document.createElement("div");w.id="ov-joinask";w.innerHTML='<div class="ja-card"><button class="ja-x" data-c aria-label="Close">✕</button><div class="ja-art"><div class="ja-row a"><div class="ja-av a">🦊</div><div class="ja-bb">GG! 🔥</div></div><div class="ja-row b"><div class="ja-bb">Rematch? 😄</div><div class="ja-av b">🐼</div></div><div class="ja-row a" style="animation-delay:1.3s"><div class="ja-av a" style="visibility:hidden"></div><div class="ja-bb" style="padding:12px 14px"><span class="ja-typ"><b></b><b></b><b></b></span></div></div></div><div class="ja-t">Chat with friends</div><div class="ja-s">Join the League to send messages and photos to your friends in the game.</div><div class="ja-f" style="animation-delay:.25s"><i style="background:linear-gradient(180deg,#FF8FB8,#FF4D8D)">👋</i><div>Add friends<small>Find players and send a request</small></div></div><div class="ja-f" style="animation-delay:.35s"><i style="background:linear-gradient(180deg,#7DF0B4,#18B26A)">💬</i><div>Messages and photos<small>Chat safely with your friends</small></div></div><div class="ja-f" style="animation-delay:.45s"><i style="background:linear-gradient(180deg,#FFE45C,#F5A800)">🏆</i><div>Win free Premium<small>Top 3 every week</small></div></div><button class="ja-go" data-j>Join the League</button><button class="ja-no" data-c>Not now</button></div>';document.body.appendChild(w);try{va&&va(15)}catch(e){}
+const close=()=>{w.classList.add("out");setTimeout(()=>w.remove(),190)};w.querySelectorAll("[data-c]").forEach(b=>b.onclick=close);w.onclick=e=>{if(e.target===w)close()};w.querySelector("[data-j]").onclick=()=>{w.remove();try{document.getElementById("h-league").click();setTimeout(()=>{const c=document.getElementById("lg-cta");if(c&&!c.hidden)c.click()},60)}catch(e){}}}
 /* ---------- inbox ---------- */
 let inboxEl=null;
 async function openInbox(tab){const m=me();
-  if(!m){toast("Join the League first to chat");try{$("h-league").click()}catch(e){}return}
+  if(!m){joinAsk();return}
   const d=inboxEl=screen('<div class="bls-top"><button class="bls-back" data-x>'+ICON_BACK+'</button><div class="bls-title" style="flex:1">INBOX</div><button class="bls-fl" data-im aria-label="Inbox options"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div><div class="bls-tabs"><button data-t="chats">💬 Messages</button><button data-t="req">👋 Requests <span class="bls-n" hidden></span></button></div><div class="bls-scroll" data-l><div class="bls-empty">Loading...</div></div><div class="bls-note">Accept a request to chat and share photos</div>');
   d.querySelector("[data-x]").onclick=()=>{d.remove();inboxEl=null;badge()};
   let cur=tab||"chats",data=null;
