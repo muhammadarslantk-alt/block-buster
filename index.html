@@ -1556,17 +1556,17 @@ window.__blsBack=function(){try{
 </script>
 <script>/* whats new popups */(function(){window.showWhatsNew=function(force,startPage){const K="bl.wn.v2";try{if(!force&&localStorage.getItem(K))return}catch(e){}
 if(!document.getElementById("wn-css")){const c=document.createElement("style");c.id="wn-css";c.textContent=`
-#ov-wn{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,3,28,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:wnF .35s ease-out}
+#ov-wn{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,3,28,.78);animation:wnF .35s ease-out}
 #ov-wn.out{animation:wnF .3s ease-in reverse forwards}@keyframes wnF{from{opacity:0}}
 .wn-card{position:relative;width:100%;max-width:370px;max-height:calc(100% - 4px);overflow-y:auto;scrollbar-width:none;border-radius:30px;overflow:hidden;color:#fff;text-align:center;background:linear-gradient(170deg,#5B2BD6 0%,#3A1898 45%,#1E0C58 100%);box-shadow:0 0 0 2px rgba(255,255,255,.14) inset,0 24px 60px rgba(0,0,0,.55),0 0 80px rgba(255,111,165,.3);animation:wnP .45s cubic-bezier(.2,.9,.3,1)}
 @keyframes wnP{from{transform:scale(.92) translateY(16px);opacity:0}}
 .wn-top{padding:16px 16px 0;display:flex;align-items:center;justify-content:space-between}
 .wn-top b{font-size:20px;font-weight:900;letter-spacing:.5px}.wn-top b span{color:#FFD60A}
 .wn-x{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center}
-.wn-vp{overflow:hidden}.wn-tr{display:flex;transition:transform .6s cubic-bezier(.45,0,.2,1);will-change:transform}
+.wn-vp{overflow:hidden}.wn-tr{display:flex;transition:transform .55s cubic-bezier(.45,0,.2,1);will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
 .wn-pg{flex:0 0 100%;padding:10px 18px 0;box-sizing:border-box}
 .wn-hero{position:relative;height:170px;border-radius:22px;overflow:hidden;margin-bottom:14px}
-.wn-rays{position:absolute;left:50%;top:60%;width:700px;height:700px;margin:-350px 0 0 -350px;background:repeating-conic-gradient(rgba(255,255,255,.12) 0 9deg,transparent 9deg 18deg);animation:wnS 18s linear infinite}@keyframes wnS{to{transform:rotate(360deg)}}
+.wn-rays{position:absolute;left:50%;top:60%;width:700px;height:700px;margin:-350px 0 0 -350px;background:repeating-conic-gradient(rgba(255,255,255,.12) 0 9deg,transparent 9deg 18deg)}@keyframes wnS{to{transform:rotate(360deg)}}
 .wn-new{position:absolute;left:12px;top:12px;padding:4px 10px;border-radius:9px;font-weight:900;font-size:12px;letter-spacing:1px;color:#3a1d00;background:linear-gradient(180deg,#FFF06A,#FFC400);box-shadow:0 3px 0 #A86E00;transform:rotate(-6deg);z-index:2}
 .wn-row{position:absolute;left:0;right:0;top:34px;display:flex;align-items:center;justify-content:center;gap:10px}
 .wn-av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 0 0 4px #fff,0 0 24px rgba(255,255,255,.45),0 7px 0 rgba(0,0,0,.25)}
@@ -1575,7 +1575,7 @@ if(!document.getElementById("wn-css")){const c=document.createElement("style");c
 .wn-hex:after{content:"";position:absolute;inset:6px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(180deg,#3A1898,#12053A)}
 .wn-hex b{position:relative;z-index:1;font-size:27px;font-weight:900;font-style:italic;background:linear-gradient(180deg,#FFF7B0,#FFD60A 50%,#FF8A00);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wn-chip{position:absolute;left:0;right:0;bottom:12px;margin:auto;width:max-content;padding:6px 14px;border-radius:14px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.6);font-weight:900;font-size:13.5px;color:#FFE37A}
-.wn-big{position:absolute;left:0;right:0;top:22px;text-align:center;font-size:84px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:wnB 2.4s ease-in-out infinite}@keyframes wnB{50%{transform:translateY(-6px)}}
+.wn-big{position:absolute;left:0;right:0;top:22px;text-align:center;font-size:84px;line-height:1;text-shadow:0 8px 14px rgba(0,0,0,.35)}@keyframes wnB{50%{transform:translateY(-6px)}}
 .wn-frw{position:absolute;left:0;right:0;top:6px;height:130px}
 .wn-sf{position:absolute;top:28px;width:92px;height:92px;display:flex;align-items:center;justify-content:center}.wn-sf.l{left:18px;transform:rotate(-8deg)}.wn-sf.r{right:18px;transform:rotate(8deg)}.wn-sf img{position:absolute;inset:0;width:92px;height:92px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.wn-sa{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px}
 .wn-frw .sm{position:absolute;top:30px;width:88px;height:88px;opacity:.85;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.wn-frw .sm.l{left:22px;transform:rotate(-10deg)}.wn-frw .sm.r{right:22px;transform:rotate(10deg)}
@@ -1605,7 +1605,7 @@ const w=document.createElement("div");w.id="ov-wn";
 w.innerHTML='<div class="wn-card"><div class="wn-top"><b>What\'s <span>new</span> 🎉</b><button class="wn-x" data-c aria-label="Close">✕</button></div><div class="wn-vp"><div class="wn-tr">'+P.map(pg).join("")+'</div></div><div class="wn-dots">'+P.map((_,i)=>'<i data-d="'+i+'"></i>').join("")+'</div><div class="wn-btns"><button class="wn-go" data-go></button><button class="wn-no" data-c>Later</button></div></div>';
 document.body.appendChild(w);
 const tr=w.querySelector(".wn-tr"),dots=[...w.querySelectorAll(".wn-dots i")],go=w.querySelector("[data-go]");let tm=0;
-const show=i=>{idx=(i+P.length)%P.length;tr.style.transform="translateX("+(-100*idx)+"%)";dots.forEach((d,k)=>d.classList.toggle("on",k===idx));go.textContent=P[idx].go;clearTimeout(tm);tm=setTimeout(()=>show(idx+1),5000)};
+const show=i=>{idx=(i+P.length)%P.length;tr.style.transform="translate3d("+(-100*idx)+"%,0,0)";dots.forEach((d,k)=>d.classList.toggle("on",k===idx));go.textContent=P[idx].go;clearTimeout(tm);tm=setTimeout(()=>show(idx+1),5000)};
 dots.forEach(d=>{d.style.cursor="pointer";d.onclick=e=>{e.stopPropagation();show(+d.dataset.d)}});
 let sx=null;const vp=w.querySelector(".wn-vp");vp.addEventListener("pointerdown",e=>{sx=e.clientX});vp.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)show(idx+(dx<0?1:-1))});
 show(idx);
