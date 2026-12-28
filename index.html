@@ -1649,5 +1649,13 @@ const b=document.createElement("button");b.className="bl-hb";b.id="bl-wn";b.setA
 b.onclick=()=>{try{window.__blsSfx&&__blsSfx("tap")}catch(e){}const o=document.getElementById("ov-wn");if(o)o.remove();window.showWhatsNew&&showWhatsNew(true,0)}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>add());else add()})();</script>
 <style>#sp-av .cam,#lg-av .cam{z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.45)}#sp-av:has(.bls-fr) .cam,#lg-av:has(.bls-fr) .cam{right:-9px;bottom:-7px;width:23px;height:23px;border-radius:50%;border:2px solid #fff;background:linear-gradient(180deg,#4FE0FF,#2A7BDB);box-shadow:0 3px 8px rgba(0,0,0,.5),0 0 0 2px rgba(42,20,102,.6)}#sp-av:has(.bls-fr) .cam svg,#lg-av:has(.bls-fr) .cam svg{width:12px;height:12px}</style>
+<script>/* device model (anonymous) */(function(){setTimeout(async()=>{try{const sv=JSON.parse(localStorage.getItem("blockbuster.v2")||"{}"),pid=sv.pid;if(!pid)return;const k="bl.dev1";let model="",brand="",plat="web";const ua=navigator.userAgent||"";
+if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){try{const h=await navigator.userAgentData.getHighEntropyValues(["model","platform"]);model=h.model||"";plat=(h.platform||"").toLowerCase()||plat}catch(e){}}
+if(!model){const m=ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);if(m)model=m[1].trim()}
+if(/iPhone/.test(ua)){model=model||"iPhone";plat="ios"}else if(/iPad/.test(ua)){model=model||"iPad";plat="ios"}else if(/Android/.test(ua))plat="android";
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())plat="android-app";
+if(/^SM-/.test(model))brand="Samsung";if(!model||model==="K")model=plat==="ios"?"iPhone":/Windows/.test(ua)?"Windows PC":/Mac/.test(ua)?"Mac":"Unknown";
+const sig=pid+"|"+model+"|"+plat;if(localStorage.getItem(k)===sig)return;
+const r=await fetch("https://kohpovsbprweiihfswul.supabase.co/rest/v1/rpc/log_device",{method:"POST",headers:{apikey:"sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9","Content-Type":"application/json"},body:JSON.stringify({p_pid:pid,p_model:model,p_platform:plat,p_brand:brand||null})});if(r.ok)localStorage.setItem(k,sig)}catch(e){}},5000)})();</script>
 </body>
 </html>
