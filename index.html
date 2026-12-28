@@ -1196,6 +1196,8 @@ function st(){try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){ret
 function me(){const p=st().profile;return p&&p.id&&p.token?p:null}
 function L(){try{return JSON.parse(localStorage.getItem("bls.lv")||"{}")}catch(e){return{}}}
 function saveL(o){try{localStorage.setItem("bls.lv",JSON.stringify(o))}catch(e){}}
+let xpSent=-1,xpT=0;function syncXp(){const m=me(),S2=L();if(!m||!(S2.xp>0)||S2.xp===xpSent)return;xpSent=S2.xp;rpc("sync_xp",{p_id:m.id,p_token:m.token,p_xp:Math.floor(S2.xp)}).catch(()=>{xpSent=-1})}
+setTimeout(syncXp,4000);setInterval(syncXp,20000);
 async function rpc(fn,a){const r=await fetch(URL_+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(a||{})});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||"error");return j}
 const prem=()=>{try{return !!(window.__blsPrem&&window.__blsPrem())}catch(e){return false}};
 const sfx=n=>{try{window.__blsSfx&&window.__blsSfx(n)}catch(e){}};
