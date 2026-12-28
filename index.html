@@ -1657,5 +1657,22 @@ if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())pl
 if(/^SM-/.test(model))brand="Samsung";if(!model||model==="K")model=plat==="ios"?"iPhone":/Windows/.test(ua)?"Windows PC":/Mac/.test(ua)?"Mac":"Unknown";
 const sig=pid+"|"+model+"|"+plat+"|"+Math.floor(Date.now()/600000);if(localStorage.getItem(k)===sig)return;
 const r=await fetch("https://kohpovsbprweiihfswul.supabase.co/rest/v1/rpc/log_device",{method:"POST",headers:{apikey:"sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9","Content-Type":"application/json"},body:JSON.stringify({p_pid:pid,p_model:model,p_platform:plat,p_brand:brand||null})});if(r.ok)localStorage.setItem(k,sig)}catch(e){}},5000)})();</script>
+<script>/* phone activity (anonymous) */(function(){try{const U="https://kohpovsbprweiihfswul.supabase.co/rest/v1/rpc/log_activity",K="sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9";
+const day=()=>new Date().toISOString().slice(0,10);const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let act="Opened the game",sent=0,dirty=!0;const set=a=>{if(a!==act){act=a;dirty=!0;push()}};
+const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null};
+function push(force){const now=Date.now();if(!force&&now-sent<20000){clearTimeout(push.t);push.t=setTimeout(()=>push(1),20000-(now-sent));return}sent=now;dirty=!1;
+const sv=rd("blockbuster.v2",{});if(!sv.pid)return;const md=rd("bl.minsd",{});
+fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},keepalive:!0,body:JSON.stringify({p_pid:sv.pid,p_games:(sv.stats&&sv.stats.games)||0,p_best:sv.best||0,p_total:+localStorage.getItem("bl.total")||0,p_mins:+localStorage.getItem("bl.mins")||0,p_mins_today:md.d===day()?md.m:0,p_act:act,p_lid:(sv.profile&&sv.profile.id)||null})}).catch(()=>{})}
+let lastG=!1,lastO=!1,sec=0;
+setInterval(()=>{if(document.hidden)return;
+if(++sec>=60){sec=0;localStorage.setItem("bl.mins",(+localStorage.getItem("bl.mins")||0)+1);const md=rd("bl.minsd",{});const d=day();localStorage.setItem("bl.minsd",JSON.stringify({d,m:(md.d===d?md.m:0)+1}));dirty=!0}
+const g=vis("game"),o=vis("ov-over");
+if(vis("ov-ad")||vis("ov-reward"))set("Watching an ad");else if(o&&!lastO){const sc=(document.getElementById("ov-over").innerText.match(/[\d,]{1,9}/)||[""])[0];set("Finished a game"+(sc?" (score "+sc+")":""))}else if(g&&!lastG)set("Playing a game");else if(vis("settings"))set("In Settings");else if(vis("ov-league"))set("Looking at League");else if(vis("home")&&!o&&lastG)set("On home screen");
+lastG=g;lastO=o},1000);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bl-n-chat,#bl-n-lg,#bl-n-help,#bl-n-set");if(b)set({"bl-n-chat":"Opened Chat","bl-n-lg":"Opened League","bl-n-help":"Opened Help","bl-n-set":"Opened Settings"}[b.id])},!0);
+setInterval(()=>{if(!document.hidden&&dirty)push()},60000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){act="Closed the game";push(1)}});
+setTimeout(()=>push(1),7000)}catch(e){}})();</script>
 </body>
 </html>

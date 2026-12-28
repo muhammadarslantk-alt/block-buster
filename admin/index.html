@@ -49,7 +49,7 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 .hb i{transform-origin:left;animation:growx .6s cubic-bezier(.34,1.3,.64,1) both}@keyframes growx{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 .toast{transition:none}.toast.show{animation:tin .4s cubic-bezier(.34,1.56,.64,1)}@keyframes tin{0%{transform:translate(-50%,30px) scale(.9);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+.pillx{background:rgba(255,255,255,.1);border-radius:99px;padding:3px 8px;font-size:12px}</style></head><body>
 <div id="v-login" class="login"><div style="font-size:40px">🔐</div><h2 style="margin:6px 0">Blast League Admin</h2>
 <div style="color:#cbbdff;font-size:14px">Only for the owner. We send a code to your Gmail.</div>
 <div id="l1"><input value="muhammadarslan.tk@gmail.com" disabled><button class="btn" id="send" style="width:100%;padding:12px">Send code</button></div>
@@ -70,7 +70,7 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 </div>
 <div id="t-st" class="hide">
 <div style="font-size:12px;color:#cbbdff;margin-bottom:8px"><span class="live"></span>Live · updates every 30 seconds</div>
-<div class="card" style="margin-bottom:12px"><b>📱 Phones that opened the game</b><div style="font-size:12px;opacity:.75;margin:2px 0 8px">Model only, no names. Search e.g. "S26 Ultra"</div><input id="devq" class="pidin" placeholder="Search a phone, e.g. S26 Ultra" style="width:100%;box-sizing:border-box;text-align:left"><div id="devlist" style="margin-top:8px;font-size:14px">Loading…</div></div>
+<div class="card" style="margin-bottom:12px"><b>📱 Phones that opened the game</b><div style="font-size:12px;opacity:.75;margin:2px 0 8px">Model only, no names. Search e.g. "S26 Ultra"</div><input id="devq" class="pidin" placeholder="Search phone, ID or League name" style="width:100%;box-sizing:border-box;text-align:left"><div id="devlist" style="margin-top:8px;font-size:14px">Loading…</div></div>
 <div class="grid">
 <div class="k"><div class="n" id="x-now">-</div><div class="l">Playing now</div><div class="d">League players, last 5 min</div></div>
 <div class="k"><div class="n" id="x-today">-</div><div class="l">Phones opened today</div><div class="d" id="x-7d"></div></div>
@@ -173,8 +173,15 @@ const flag=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x
 let stT=null;
 const DEVN={'SM-S948':'Galaxy S26 Ultra','SM-S947':'Galaxy S26+','SM-S942':'Galaxy S26','SM-S938':'Galaxy S25 Ultra','SM-S936':'Galaxy S25+','SM-S931':'Galaxy S25','SM-S928':'Galaxy S24 Ultra','SM-S926':'Galaxy S24+','SM-S921':'Galaxy S24','SM-S918':'Galaxy S23 Ultra','SM-S916':'Galaxy S23+','SM-S911':'Galaxy S23','SM-S908':'Galaxy S22 Ultra','SM-S901':'Galaxy S22'};
 const devName=m=>{const k=Object.keys(DEVN).find(k=>m.toUpperCase().startsWith(k));return k?DEVN[k]+' ('+m+')':m};let DEVS=[];const devT=t=>t?new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}):'-';
-async function loadDevices(){try{const j=await call('devices');DEVS=j.list||[];drawDevices()}catch(e){$('devlist').textContent='Could not load'}}
-function drawDevices(){const q=($('devq').value||'').trim().toLowerCase();const L=DEVS.map(d=>({...d,nm:devName(d.model)})).filter(d=>!q||d.nm.toLowerCase().includes(q)||d.model.toLowerCase().includes(q));$('devlist').innerHTML=L.length?L.slice(0,60).map(d=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span>'+esc(d.nm)+' <small style="opacity:.6">'+esc(d.platform)+'</small><br><small style="color:#7df0b0">Last open: '+devT(d.last)+'</small>'+(d.first?'<br><small style="opacity:.6">First open: '+devT(d.first)+'</small>':'')+'</span><b>'+d.n+'</b></div>').join(''):'<div style="opacity:.7">'+(q?'No phone like that yet':'No phones yet')+'</div>'}
+async function loadDevices(){try{const j=await call('devices');DEVS=j.phones||[];drawDevices()}catch(e){$('devlist').textContent='Could not load'}}
+const agoD=t=>{if(!t)return'';const m=Math.round((Date.now()-new Date(t))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const mm=n=>n<60?n+' min':Math.floor(n/60)+' h '+(n%60)+' min';
+function drawDevices(){const q=($('devq').value||'').trim().toLowerCase();const L=DEVS.map(d=>({...d,nm:devName(d.model)})).filter(d=>!q||[d.nm,d.model,d.pid,d.league||''].join(' ').toLowerCase().includes(q));
+$('devlist').innerHTML=(q?'<div style="opacity:.75;font-size:12px;margin-bottom:4px">'+L.length+' phone'+(L.length==1?'':'s')+' found</div>':'')+(L.length?L.slice(0,60).map(d=>'<div style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(d.nm)+' <small style="opacity:.6;font-weight:400">'+esc(d.platform)+'</small></b><small style="opacity:.6">'+esc(d.pid)+'</small></div>'
++(d.league?'<div style="font-size:13px">🏆 League name: <b>'+esc(d.league)+'</b></div>':'<div style="font-size:13px;opacity:.6">Not in League</div>')
++'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:5px 0"><span class="pillx">🎮 '+d.games+' games</span><span class="pillx">⭐ Best '+d.best.toLocaleString()+'</span><span class="pillx">Σ Total '+d.total.toLocaleString()+'</span><span class="pillx">⏱ Today '+mm(d.mins_today)+' · All '+mm(d.mins)+'</span></div>'
++(d.act?'<div style="font-size:13px">👉 Last: <b>'+esc(d.act)+'</b> <small style="opacity:.6">'+agoD(d.act_at)+'</small></div>':'')
++'<small style="color:#7df0b0">Last open: '+devT(d.last)+'</small><br><small style="opacity:.6">First open: '+devT(d.first)+'</small></div>').join(''):'<div style="opacity:.7">'+(q?'No phone like that yet':'No phones yet')+'</div>')}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='devq')drawDevices()});
 async function loadStats(){loadDevices();try{const s=await call('stats2');
  $('x-now').textContent=s.online;$('x-today').textContent=s.dev_today;$('x-7d').textContent=s.dev_7d+' this week';$('x-dev').textContent=s.dev_total;$('x-new').textContent='+'+s.dev_new_today+' new today';
