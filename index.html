@@ -1655,7 +1655,7 @@ if(!model){const m=ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);if(m)model
 if(/iPhone/.test(ua)){model=model||"iPhone";plat="ios"}else if(/iPad/.test(ua)){model=model||"iPad";plat="ios"}else if(/Android/.test(ua))plat="android";
 if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())plat="android-app";
 if(/^SM-/.test(model))brand="Samsung";if(!model||model==="K")model=plat==="ios"?"iPhone":/Windows/.test(ua)?"Windows PC":/Mac/.test(ua)?"Mac":"Unknown";
-const sig=pid+"|"+model+"|"+plat;if(localStorage.getItem(k)===sig)return;
+const sig=pid+"|"+model+"|"+plat+"|"+Math.floor(Date.now()/600000);if(localStorage.getItem(k)===sig)return;
 const r=await fetch("https://kohpovsbprweiihfswul.supabase.co/rest/v1/rpc/log_device",{method:"POST",headers:{apikey:"sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9","Content-Type":"application/json"},body:JSON.stringify({p_pid:pid,p_model:model,p_platform:plat,p_brand:brand||null})});if(r.ok)localStorage.setItem(k,sig)}catch(e){}},5000)})();</script>
 </body>
 </html>
