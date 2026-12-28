@@ -127,13 +127,13 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 <script>
 const FN='https://kohpovsbprweiihfswul.supabase.co/functions/v1/admin',KEY='sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9';
 const $=id=>document.getElementById(id),esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let T=sessionStorage.getItem('blA')||'';
+let T=(sessionStorage.removeItem('blA'),'');
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500);}
 async function call(action,extra){const r=await fetch(FN,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action,token:T},extra||{}))});const j=await r.json().catch(()=>({}));if(r.status===401){logout();throw new Error('login');}if(!r.ok)throw new Error(j.error||'error');return j;}
 function logout(){T='';sessionStorage.removeItem('blA');$('v-app').classList.add('hide');$('v-login').classList.remove('hide');}
 $('out').onclick=logout;
 $('send').onclick=async()=>{$('send').disabled=true;try{await call('send_code');$('l1').classList.add('hide');$('l2').classList.remove('hide');$('code').focus();toast('Code sent to your Gmail');}catch(e){toast(e.message==='wait'?'Wait 1 minute, then try again':'Could not send. Try again');}finally{$('send').disabled=false;}};
-$('login').onclick=async()=>{try{const j=await call('login',{code:$('code').value.trim()});T=j.token;sessionStorage.setItem('blA',T);show();}catch(e){toast({wrong_code:'Wrong code',expired:'Code expired, send a new one',too_many:'Too many tries'}[e.message]||'Could not log in');}};
+$('login').onclick=async()=>{try{const j=await call('login',{code:$('code').value.trim()});T=j.token;try{sessionStorage.removeItem('blA')}catch(e){}show();}catch(e){toast({wrong_code:'Wrong code',expired:'Code expired, send a new one',too_many:'Too many tries'}[e.message]||'Could not log in');}};
 document.querySelectorAll('.tabs b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs b').forEach(x=>x.classList.toggle('on',x===b));['ov','st','pl','pr','msg','gift','chat','push'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='msg')loadMsgs();if(b.dataset.t==='gift')loadGifts();if(b.dataset.t==='push')loadPush();});
 async function show(){$('v-login').classList.add('hide');$('v-app').classList.remove('hide');try{const s=await call('stats');
 $('s-players').textContent=s.players;$('s-new').textContent='+'+s.new_today+' today';$('s-today').textContent=s.played_today;$('s-prem').textContent=s.premium_now;$('s-prem2').textContent=s.prem_ziina+' via Ziina';$('s-msg').textContent=s.msgs_new;$('s-msg2').textContent=s.msgs_premium?s.msgs_premium+' about Premium':'';$('mcount').textContent=s.msgs_new||'';
