@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "585076023404",
+    "project_id": "blast-league",
+    "storage_bucket": "blast-league.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:585076023404:android:9bd4a9ab5da3094ccfb849",
+        "android_client_info": {
+          "package_name": "com.blastleague.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCU2NzqovWQZjNT99vUmTTqbr2KNSZNQAw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

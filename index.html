@@ -883,7 +883,7 @@ function openChat(o){const m=me();if(!m)return;
     if(atBottom||list.some(x=>x.mine))C.scrollTop=C.scrollHeight};
   const poll=async()=>{try{add(await rpc("chat_get",{p_id:m.id,p_token:m.token,p_other:o.pid,p_after:last}))}catch(x){if(x.message==="unavailable"){toast(em(x));close()}}};
   const pend=it=>{const e=document.createElement("div");e.className="bls-m out";e.dataset.ob=it.k;e.style.opacity=".7";e.innerHTML=esc(it.body)+'<div class="bls-tm">⏳ Waiting for internet</div>';const l=C.querySelector("[data-ld]");if(l)l.remove();C.appendChild(e);C.scrollTop=C.scrollHeight};
-  const send=async(body,photo)=>{try{await rpc("chat_send",{p_id:m.id,p_token:m.token,p_to:o.pid,p_body:body||null,p_photo:photo||null});await poll();sfx("tap")}catch(x){if(x.net&&body&&!photo){const it={k:Date.now()+"_"+Math.random().toString(36).slice(2,7),to:o.pid,body};obSet(obGet().concat(it));pend(it);toast("No internet. It will send when you are back online")}else if(x.net&&photo)toast("Photos need internet. Try again when online");else{toast(em(x));if(body)I.value=body}}};
+  const send=async(body,photo)=>{try{await rpc("chat_send",{p_id:m.id,p_token:m.token,p_to:o.pid,p_body:body||null,p_photo:photo||null});pushNotify({kind:"message",to:o.pid});await poll();sfx("tap")}catch(x){if(x.net&&body&&!photo){const it={k:Date.now()+"_"+Math.random().toString(36).slice(2,7),to:o.pid,body};obSet(obGet().concat(it));pend(it);toast("No internet. It will send when you are back online")}else if(x.net&&photo)toast("Photos need internet. Try again when online");else{toast(em(x));if(body)I.value=body}}};
   d.querySelector("[data-s]").onclick=()=>{const t=I.value.trim();if(!t)return;I.value="";send(t)};
   I.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();d.querySelector("[data-s]").click()}};
   d.querySelector("[data-cam]").onclick=()=>{if(!o.friend)return toast("Photos only between friends. Add them as a friend first");const f=document.createElement("input");f.type="file";f.accept="image/*";
@@ -1036,7 +1036,7 @@ async function chSend(o,after){const m=me();if(!m)return joinAsk();
   const S=chSheet('<div style="text-align:center;font-size:23px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Challenge '+esc(o.name)+'</div><div class="ch-pair"><div class="p">'+chAv({name:m.name,thumb:st().photo},64)+'<span class="ch-tc" data-mt>🏆 …</span></div><div class="ch-x">VS</div><div class="p">'+chAv({name:o.name,thumb:o.thumb||o.photo,side:"op"},64)+'<span class="ch-tc" data-ot>🏆 …</span></div></div><div class="ch-rules"><div>📱 Each plays on own phone · live score</div><div>💥 Board full = out · last one standing wins</div><div>🏆 Winner gets +1 trophy</div></div><button class="ch-go" data-go>Send challenge '+CHI.card+'</button>');
   rpc("player_profile",{p_id:m.id,p_token:m.token,p_target:m.id}).then(p=>{S.sh.querySelector("[data-mt]").textContent="🏆 "+(p.trophies||0)}).catch(()=>{});
   rpc("player_profile",{p_id:m.id,p_token:m.token,p_target:o.pid}).then(p=>{S.sh.querySelector("[data-ot]").textContent="🏆 "+(p.trophies||0)}).catch(()=>{});
-  S.sh.querySelector("[data-go]").onclick=async e=>{e.currentTarget.disabled=true;try{await rpc("ch_create",{p_id:m.id,p_token:m.token,p_other:o.pid});S.close();sfx("tap");after&&after()}catch(x){toast(chErr(x));e.currentTarget.disabled=false}}}
+  S.sh.querySelector("[data-go]").onclick=async e=>{e.currentTarget.disabled=true;try{const cr=await rpc("ch_create",{p_id:m.id,p_token:m.token,p_other:o.pid});cr&&cr.id&&pushNotify({kind:"challenge",ch:cr.id});S.close();sfx("tap");after&&after()}catch(x){toast(chErr(x));e.currentTarget.disabled=false}}}
 // render a challenge card inside chat
 function chCard(e,kind,id,o,refresh){const m=me();e.dataset.ch=id;e._chk=kind;e._cho=o;e.className="bls-m ch-card "+(e.classList.contains("out")?"out":"in");e.innerHTML='<div class="h"><span class="ic w">'+CHI.card+'</span><b>Challenge</b></div><div class="s">Loading…</div>';
   const draw=c=>{chCache[id]=c;const op=esc(c.op.name);let h,s,f="",cls="";
@@ -1111,6 +1111,7 @@ function chEnd(r){if(!CH||CH.over)return;CH.over=true;clearInterval(CH.timer);co
     e.querySelector("[data-re]").onclick=()=>{done();chSend({pid:c.op.id,name:c.op.name,thumb:c.op.thumb,friend:true})}},won&&r&&r.reason!=="left"?1300:300)}
 window.addEventListener("pagehide",()=>{if(CH&&!CH.over){const m=me();try{navigator.sendBeacon&&0}catch(e){}}});
 
+function pushNotify(a){try{const m=me();if(!m)return;fetch("https://kohpovsbprweiihfswul.supabase.co/functions/v1/push",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify(Object.assign({action:"notify",p_id:m.id,p_token:m.token},a))}).catch(()=>{})}catch(e){}}
 window.BLS={av:e=>av(e,34),openInbox,openProfile,openChat,badge};
 wire();setTimeout(()=>{wire();syncPhoto();badge()},1500);
 setInterval(()=>{syncPhoto();if(!document.hidden&&!inboxEl)badge()},30000);
@@ -1606,5 +1607,14 @@ const close=()=>{w.classList.add("out");setTimeout(()=>w.remove(),200)};w.queryS
 w.querySelector("[data-go]").onclick=()=>{w.remove();try{if(p.act==="league")document.getElementById("h-league").click();else window.BLS&&BLS.openInbox()}catch(e){}}};
 
 setTimeout(function tryWN(n){n=n||0;const home=document.getElementById("home");const busy=[...document.querySelectorAll(".ov")].some(o=>!o.hidden)||document.querySelector(".bls-ov,.ch-full,#ov-joinask,.ch-sheet");if(home&&!home.hidden&&!busy){showWhatsNew()}else if(n<20){setTimeout(()=>tryWN(n+1),3000)}},2500);})();</script>
+<script>/* push notifications (app only) */(function(){const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;const P=C.Plugins&&C.Plugins.PushNotifications;if(!P)return;
+const RPC="https://kohpovsbprweiihfswul.supabase.co/rest/v1/rpc/",K="sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9";
+const save=v=>{try{localStorage.setItem("bl.push",v);const st=JSON.parse(localStorage.getItem("blockbuster.v2")||"{}"),p=st.profile||{};fetch(RPC+"push_register",{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_token:v,p_id:p.id||null,p_ptoken:p.token||null,p_platform:"android"})}).catch(()=>{})}catch(e){}};
+P.addListener("registration",t=>t&&t.value&&save(t.value));
+P.addListener("pushNotificationActionPerformed",a=>{const d=(a&&a.notification&&a.notification.data)||{};setTimeout(()=>{try{if(d.type==="challenge"||d.type==="message")window.BLS&&BLS.openInbox()}catch(e){}},1500)});
+const go=async()=>{try{try{await P.createChannel({id:"bl_main",name:"Blast League",description:"Challenges, messages and news",importance:4,visibility:1,sound:"default",vibration:true,lights:true,lightColor:"#7C3AED"})}catch(e){}let s=await P.checkPermissions();if(s.receive!=="granted"){s=await P.requestPermissions()}if(s.receive==="granted")await P.register()}catch(e){}};
+setTimeout(go,6000);
+let lastP="";setInterval(()=>{try{const p=(JSON.parse(localStorage.getItem("blockbuster.v2")||"{}").profile||{}).id||"";const v=localStorage.getItem("bl.push");if(p&&v&&p!==lastP){lastP=p;save(v)}}catch(e){}},15000);
+})();</script>
 </body>
 </html>

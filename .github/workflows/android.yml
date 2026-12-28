@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'assets/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'assets/**', 'android-res/**', '.github/workflows/android.yml']
 permissions:
   contents: write
 jobs:
@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir app && cd app
           npm init -y >/dev/null
-          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/assets@3 @capacitor/haptics@8 @capacitor/app@8 @capacitor-community/admob@8
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/assets@3 @capacitor/haptics@8 @capacitor/app@8 @capacitor/push-notifications@8 @capacitor-community/admob@8
           mkdir www && cp ../index.html ../privacy.html ../ads-policy.html ../terms.html www/
           cp -r ../assets ./assets
           cat > capacitor.config.json <<'JSON'
@@ -37,7 +37,12 @@ jobs:
           npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#1a0a4a' --splashBackgroundColor '#1a0a4a'
           npx cap sync android
-          sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4078629024786795~3258509023"/>\n    </application>|' android/app/src/main/AndroidManifest.xml
+          cp ../android-res/google-services.json android/app/google-services.json
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p android/app/src/main/res/drawable-$d && cp ../android-res/drawable-$d/ic_stat_bl.png android/app/src/main/res/drawable-$d/; done
+          cp ../android-res/values/bl_colors.xml android/app/src/main/res/values/bl_colors.xml
+          sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4078629024786795~3258509023"/>\n        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_bl"/>\n        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/bl_purple"/>\n        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="bl_main"/>\n    </application>|' android/app/src/main/AndroidManifest.xml
+          grep -q "default_notification_icon" android/app/src/main/AndroidManifest.xml
+          grep -n "google-services" android/app/build.gradle android/build.gradle || true
           grep -q "gms.ads.APPLICATION_ID" android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           grep -n "versionCode\|versionName\|targetSdk" android/app/build.gradle android/variables.gradle || true
