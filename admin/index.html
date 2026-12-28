@@ -57,7 +57,7 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 <div style="color:#cbbdff;font-size:13px;margin-top:8px">Check your Gmail (and Spam).</div></div></div>
 <div id="v-app" class="wrap hide">
 <h1>📊 Admin <small>Only you</small> <span id="out" style="margin-left:auto;font-size:13px;color:#cbbdff;cursor:pointer">Log out</span></h1>
-<div class="tabs"><b data-t="ov" class="on">Overview</b><b data-t="st">📈 Stats</b><b data-t="pl">🔎 Players</b><b data-t="pr">👑 Premium</b><b data-t="msg">Messages <span id="mcount"></span></b><b data-t="gift">Gift codes</b><b data-t="chat">Chat safety <span id="rcount"></span></b></div>
+<div class="tabs"><b data-t="ov" class="on">Overview</b><b data-t="st">📈 Stats</b><b data-t="pl">🔎 Players</b><b data-t="pr">👑 Premium</b><b data-t="msg">Messages <span id="mcount"></span></b><b data-t="gift">Gift codes</b><b data-t="chat">Chat safety <span id="rcount"></span></b><b data-t="push">🔔 Notify</b></div>
 <div id="t-ov">
 <div class="grid">
 <div class="k"><div class="n" id="s-players">-</div><div class="l">Players in League</div><div class="d" id="s-new"></div></div>
@@ -100,7 +100,19 @@ select{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,
 <div class="card"><h3>Give Premium by Player ID</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="pidin" id="gpid" placeholder="AZ-XXXXXX"><input id="gpd" class="pidin" type="number" inputmode="numeric" min="1" max="3650" value="30" style="width:70px;text-align:center"> days<button class="btn" id="ggive">Give</button></div>
 <div style="font-size:12px;color:#cbbdff;margin-top:8px">The Player ID is in the game: Settings → Account.</div></div>
 <div class="card"><h3 style="display:flex;align-items:center">Codes made <button class="btn s" id="gdelall" style="margin-left:auto;font-size:12px;padding:6px 10px;background:#FF4D72;color:#fff">Delete all</button></h3><div id="glist"></div></div>
-</div><div id="t-chat" class="hide">
+</div><div id="t-push" class="hide">
+<div class="card"><h3>🔔 Send a notification</h3><div style="font-size:13px;color:#cbbdff;margin-bottom:10px">Goes to phones with the app that allowed notifications. <b id="pdev">…</b></div>
+<input id="ptitle" class="pidin" maxlength="80" placeholder="Title, e.g. 🎉 New: Friend Challenge" style="width:100%;box-sizing:border-box;text-align:left">
+<textarea id="pbody" maxlength="240" rows="3" placeholder="Message, e.g. Challenge your friends and collect trophies!" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;font:inherit;resize:vertical"></textarea>
+<input id="pimg" class="pidin" placeholder="Picture link (optional, https://…)" style="width:100%;box-sizing:border-box;margin-top:8px;text-align:left">
+<input id="pname" class="pidin" placeholder="Only to one player (League name, optional)" style="width:100%;box-sizing:border-box;margin-top:8px;text-align:left">
+<div style="margin:12px 0 6px;font-size:12px;color:#cbbdff">Preview</div>
+<div style="background:rgba(245,243,255,.95);color:#1d1b25;border-radius:18px;padding:11px 13px"><div style="display:flex;align-items:center;gap:7px;font-size:12px;color:#5c5870"><img src="/icon-512.png" style="width:18px;height:18px;border-radius:5px" onerror="this.style.display='none'">Blast League · now</div><div id="pvt" style="font-weight:700;font-size:15px;margin-top:5px">Title</div><div id="pvb" style="font-size:13.5px;color:#3f3b4f;margin-top:2px">Message</div><img id="pvi" style="display:none;width:100%;border-radius:10px;margin-top:8px"></div>
+<button class="btn" id="psend" style="width:100%;margin-top:12px">Send notification</button>
+<div id="pres" style="font-size:13px;margin-top:8px;color:#2EE59D"></div></div>
+<div class="card"><h3>Automatic notifications</h3><div style="font-size:13px;color:#cbbdff;line-height:1.6">⚔️ When a friend sends a challenge<br>💬 When a friend sends a message (max 1 per minute)</div></div>
+</div>
+<div id="t-chat" class="hide">
 <div class="grid"><div class="k"><div class="n" id="c-rep">-</div><div class="l">Open reports</div></div><div class="k"><div class="n" id="c-ban">-</div><div class="l">Chat-banned players</div></div><div class="k"><div class="n" id="c-msgs">-</div><div class="l">Messages stored</div></div><div class="k"><div class="n" id="c-ph">-</div><div class="l">Photos stored now</div></div></div>
 <div class="card"><h3>Chat settings</h3>
 <label class="sw"><span><b>Chat on</b><small>Players can send messages</small></span><input type="checkbox" id="c-on"></label>
@@ -122,7 +134,7 @@ function logout(){T='';sessionStorage.removeItem('blA');$('v-app').classList.add
 $('out').onclick=logout;
 $('send').onclick=async()=>{$('send').disabled=true;try{await call('send_code');$('l1').classList.add('hide');$('l2').classList.remove('hide');$('code').focus();toast('Code sent to your Gmail');}catch(e){toast(e.message==='wait'?'Wait 1 minute, then try again':'Could not send. Try again');}finally{$('send').disabled=false;}};
 $('login').onclick=async()=>{try{const j=await call('login',{code:$('code').value.trim()});T=j.token;sessionStorage.setItem('blA',T);show();}catch(e){toast({wrong_code:'Wrong code',expired:'Code expired, send a new one',too_many:'Too many tries'}[e.message]||'Could not log in');}};
-document.querySelectorAll('.tabs b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs b').forEach(x=>x.classList.toggle('on',x===b));['ov','st','pl','pr','msg','gift','chat'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='msg')loadMsgs();if(b.dataset.t==='gift')loadGifts();});
+document.querySelectorAll('.tabs b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs b').forEach(x=>x.classList.toggle('on',x===b));['ov','st','pl','pr','msg','gift','chat','push'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='msg')loadMsgs();if(b.dataset.t==='gift')loadGifts();if(b.dataset.t==='push')loadPush();});
 async function show(){$('v-login').classList.add('hide');$('v-app').classList.remove('hide');try{const s=await call('stats');
 $('s-players').textContent=s.players;$('s-new').textContent='+'+s.new_today+' today';$('s-today').textContent=s.played_today;$('s-prem').textContent=s.premium_now;$('s-prem2').textContent=s.prem_ziina+' via Ziina';$('s-msg').textContent=s.msgs_new;$('s-msg2').textContent=s.msgs_premium?s.msgs_premium+' about Premium':'';$('mcount').textContent=s.msgs_new||'';
 const mx=Math.max(1,...(s.days||[]).map(d=>d.c));$('bars').innerHTML=(s.days||[]).map(d=>'<i title="'+d.d+': '+d.c+'" style="height:'+Math.max(4,d.c/mx*100)+'%"></i>').join('');
@@ -196,7 +208,7 @@ document.querySelector('[data-t="pl"]').addEventListener('click',()=>{if(!$('p-l
 <script>
 (function(){
 const tabs=document.querySelector('.tabs');const ind=document.createElement('span');ind.className='ind';tabs.prepend(ind);
-const order=['ov','st','pl','pr','msg','gift','chat'];let cur='ov';
+const order=['ov','st','pl','pr','msg','gift','chat','push'];let cur='ov';
 function place(){const on=tabs.querySelector('b.on');if(!on)return;ind.style.left=on.offsetLeft+'px';ind.style.top=on.offsetTop+'px';ind.style.width=on.offsetWidth+'px';ind.style.height=on.offsetHeight+'px';}
 tabs.querySelectorAll('b').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.t,el=$('t-'+t);const dir=order.indexOf(t)>=order.indexOf(cur)?'sinR':'sinL';cur=t;requestAnimationFrame(place);if(el){el.classList.remove('sinR','sinL');void el.offsetWidth;el.classList.add(dir,'anim-pop');}}));
 window.addEventListener('resize',place);new MutationObserver(place).observe($('v-app'),{attributes:true,attributeFilter:['class']});setTimeout(place,50);setTimeout(place,600);
@@ -209,4 +221,10 @@ const ot=window.toast;if(typeof ot==='function'){window.toast=function(t){ot(t);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mdel],[data-gdel],[data-cancel]');if(!b)return;const row=b.closest('.msg,.row,.pl');if(row){setTimeout(()=>{if(document.body.contains(row)){row.style.maxHeight=row.offsetHeight+'px';requestAnimationFrame(()=>row.classList.add('leaving'));}},120);}},true);
 $('t-ov').classList.add('anim-pop');
 })();
+
+const PFN='https://kohpovsbprweiihfswul.supabase.co/functions/v1/push';
+async function pcall(a,x){const r=await fetch(PFN,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:a,token:T},x||{}))});const j=await r.json().catch(()=>({}));if(r.status===401){logout();throw new Error('login')}if(!r.ok)throw new Error(j.error||'error');return j}
+async function loadPush(){try{const j=await pcall('admin_stats');$('pdev').textContent=j.devices+' phones ('+j.players+' in the League)'}catch(e){$('pdev').textContent=''}}
+['ptitle','pbody','pimg'].forEach(id=>$(id).addEventListener('input',()=>{$('pvt').textContent=$('ptitle').value||'Title';$('pvb').textContent=$('pbody').value||'Message';const u=$('pimg').value.trim();$('pvi').style.display=/^https:\/\//.test(u)?'block':'none';if(/^https:\/\//.test(u))$('pvi').src=u}));
+$('psend').onclick=async()=>{const t=$('ptitle').value.trim(),b=$('pbody').value.trim(),n=$('pname').value.trim();if(!t||!b)return toast('Write a title and a message');if(!confirm(n?'Send to '+n+'?':'Send this to ALL players?'))return;$('psend').disabled=true;$('pres').textContent='Sending…';try{const j=await pcall('admin_send',{title:t,body:b,image:$('pimg').value.trim(),name:n});$('pres').textContent='✓ Sent to '+j.sent+' phones'+(j.failed?' · '+j.failed+' failed':'');toast('Sent!')}catch(e){$('pres').textContent='';toast(String(e.message)==='no_device'?'That player has no phone with notifications':'Could not send')}finally{$('psend').disabled=false}};
 </script></body></html>
