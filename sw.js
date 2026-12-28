@@ -1,5 +1,5 @@
 // Blast League offline support: keeps the game on the phone after the first visit.
-const CACHE = 'blast-league-v1';
+const CACHE = 'blast-league-v2';
 const CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './privacy.html', './terms.html', './ads-policy.html'];
 const SKIP = /supabase\.co|ziina\.com|playgama|crazygames|googlesyndication|doubleclick/;
 
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   const isPage = r.mode === 'navigate';
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(r, { ignoreSearch: isPage });
-    const net = fetch(r).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(isPage ? './index.html' : r, res.clone()); return res; }).catch(() => null);
+    const net = fetch(r, isPage ? { cache: 'no-cache' } : undefined).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(isPage ? './index.html' : r, res.clone()); return res; }).catch(() => null);
     if (isPage) { const fresh = await Promise.race([net, new Promise(ok => setTimeout(() => ok(null), 2500))]); return fresh || hit || (await c.match('./index.html')) || net; }
     return hit || (await net) || Response.error();
   }));
