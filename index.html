@@ -1516,8 +1516,8 @@ init();setTimeout(init,1200);
 <script>
 (function(){
   const API="https://kohpovsbprweiihfswul.supabase.co/rest/v1/rpc/",KEY="sb_publishable_taRKbXfEfXk5N8kehDrOdA_OiD23eS9";
-  const H={"champion":0.1965,"king":0.2047,"angel":0.2278,"phoenix":0.2276,"ice":0.2278,"dragon":0.2273,"jade":0.228,"diamond":0.2275,"storm":0.2282,"sakura":0.2275,"galaxy":0.2275,"cyber":0.2279,"bronze":0.2788,"silver":0.2788,"emerald":0.2788,"gold":0.2788,"steel":0.2788,"crystal":0.2788};
-  const GLOW={champion:"rgba(255,190,40,.75)",king:"rgba(255,200,60,.75)",angel:"rgba(220,240,255,.8)",phoenix:"rgba(255,80,20,.85)",ice:"rgba(90,200,255,.85)",dragon:"rgba(170,80,255,.85)",jade:"rgba(40,220,120,.75)",diamond:"rgba(255,230,150,.7)",storm:"rgba(60,150,255,.85)",sakura:"rgba(255,140,190,.8)",galaxy:"rgba(150,90,255,.85)",cyber:"rgba(120,255,60,.8)",bronze:"rgba(230,140,80,.6)",silver:"rgba(230,235,255,.6)",emerald:"rgba(40,220,120,.6)",gold:"rgba(255,210,60,.65)",steel:"rgba(120,170,255,.6)",crystal:"rgba(190,90,255,.7)"};
+  const H={"janu":0.2275,"champion":0.1965,"king":0.2047,"angel":0.2278,"phoenix":0.2276,"ice":0.2278,"dragon":0.2273,"jade":0.228,"diamond":0.2275,"storm":0.2282,"sakura":0.2275,"galaxy":0.2275,"cyber":0.2279,"bronze":0.2788,"silver":0.2788,"emerald":0.2788,"gold":0.2788,"steel":0.2788,"crystal":0.2788};
+  const GLOW={janu:"rgba(255,90,160,.85)",champion:"rgba(255,190,40,.75)",king:"rgba(255,200,60,.75)",angel:"rgba(220,240,255,.8)",phoenix:"rgba(255,80,20,.85)",ice:"rgba(90,200,255,.85)",dragon:"rgba(170,80,255,.85)",jade:"rgba(40,220,120,.75)",diamond:"rgba(255,230,150,.7)",storm:"rgba(60,150,255,.85)",sakura:"rgba(255,140,190,.8)",galaxy:"rgba(150,90,255,.85)",cyber:"rgba(120,255,60,.8)",bronze:"rgba(230,140,80,.6)",silver:"rgba(230,235,255,.6)",emerald:"rgba(40,220,120,.6)",gold:"rgba(255,210,60,.65)",steel:"rgba(120,170,255,.6)",crystal:"rgba(190,90,255,.7)"};
   const F=[
     {id:"rainbow",n:"Rainbow",t:"free",how:"Free"},
     {id:"bronze",n:"Bronze",t:"level",lv:5},{id:"silver",n:"Silver",t:"level",lv:10},{id:"emerald",n:"Emerald",t:"level",lv:20},
@@ -1576,6 +1576,14 @@ init();setTimeout(init,1200);
     c.innerHTML='<span style="position:relative;display:inline-flex;width:60px;height:60px;flex:none;align-items:center;justify-content:center;margin:4px 8px">'+photoHtml(38)+frameHtml("phoenix",38)+'</span></span><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">🔥 Phoenix Fire frame</div><div style="font-size:13px;color:#FFD9B0;margin-top:2px">'+(done?(inUse?"✓ Unlocked and in use":"✓ Unlocked! Use it in Settings → Frame"):"Collect all 60 animals to unlock it · "+got+"/60")+'</div></div>'+(done&&!inUse?'<button id="blf-coll-use" style="flex:none;border:none;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;background:linear-gradient(180deg,#FFE36B,#FFC300);color:#3a1a00;cursor:pointer">Use</button>':'');
     const u=document.getElementById("blf-coll-use");if(u)u.onclick=()=>{const ov=document.getElementById("ov-coll");if(ov)ov.hidden=true;open()}}
   window.BLFrames={html:frameHtml,pad:framePad,mine,open,card};
+  /* a special frame given to one player: not in the frame list */
+  async function special(){const p=st().profile;if(!(p&&p.id&&p.token))return;let f;try{f=await rpc("my_special_frame",{p_id:p.id,p_token:p.token})}catch(e){return}if(!f||!H[f])return;
+    try{localStorage.setItem(LS,f)}catch(e){}card();
+    const seen="bl.special."+f+"."+p.id;try{if(localStorage.getItem(seen))return;localStorage.setItem(seen,"1")}catch(e){}
+    const o=document.createElement("div");o.id="ov-special";o.style.cssText="position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,3,28,.75)";
+    o.innerHTML='<div style="width:100%;max-width:320px;text-align:center;color:#fff;border-radius:26px;padding:20px 16px;background:linear-gradient(170deg,#7a2bd6,#2a1466);box-shadow:0 0 60px rgba(255,90,160,.45)"><img alt="" src="'+url(f)+'" style="width:220px;height:220px"><div style="font-size:21px;font-weight:800;margin:6px 0">\ud83d\udc9d You got a special frame</div><div style="color:#FFD6E8;font-size:16px;margin-bottom:14px">Mari Janu</div><button style="font:inherit;font-weight:800;border:0;border-radius:16px;padding:12px 34px;background:#FFD60A;color:#2a1466">Thank you</button></div>';
+    o.querySelector("button").onclick=()=>o.remove();document.body.appendChild(o)}
+  setTimeout(special,3000);
   const s=document.getElementById("settings");if(s){card();new MutationObserver(()=>{if(!s.hidden)card()}).observe(s,{attributes:true,attributeFilter:["hidden"]})}
   const oc=document.getElementById("ov-coll");if(oc)new MutationObserver(()=>{if(!oc.hidden)collCard()}).observe(oc,{attributes:true,attributeFilter:["hidden"]});
   ["ov-league","lg-av","sp-av"].forEach(id=>{const e=document.getElementById(id);if(e)new MutationObserver(()=>{if(!e._blf){e._blf=1;try{own("lg-av");own("sp-av")}finally{setTimeout(()=>e._blf=0,0)}}}).observe(e,{attributes:true,attributeFilter:["hidden"],childList:true})});
