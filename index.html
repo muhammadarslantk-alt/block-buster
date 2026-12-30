@@ -1667,8 +1667,23 @@ const myC=()=>{try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
 const sendC=v=>{const c=myC();if(!v||!c)return;setTimeout(()=>fetch(RPC+"push_country",{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_token:v,p_country:c})}).catch(()=>{}),3000)};
 P.addListener("registration",t=>{if(t&&t.value){save(t.value);sendC(t.value)}});setTimeout(()=>sendC(localStorage.getItem("bl.push")),6000);
 P.addListener("pushNotificationActionPerformed",a=>{const d=(a&&a.notification&&a.notification.data)||{};setTimeout(()=>{try{if(d.type==="challenge"||d.type==="message")window.BLS&&BLS.openInbox()}catch(e){}},1500)});
-const go=async()=>{try{try{await P.createChannel({id:"bl_main",name:"Blast League",description:"Challenges, messages and news",importance:4,visibility:1,sound:"default",vibration:true,lights:true,lightColor:"#7C3AED"})}catch(e){}let s=await P.checkPermissions();if(s.receive!=="granted"){s=await P.requestPermissions()}if(s.receive==="granted")await P.register()}catch(e){}};
-setTimeout(function w8(n){n=n||0;const busy=document.getElementById("ov-wn")||[...document.querySelectorAll(".ov")].some(o=>!o.hidden);if(busy&&n<120){setTimeout(()=>w8(n+1),1500);return}setTimeout(go,1200)},6000);
+const channel=async()=>{try{await P.createChannel({id:"bl_main",name:"Blast League",description:"Challenges, messages and news",importance:4,visibility:1,sound:"default",vibration:true,lights:true,lightColor:"#7C3AED"})}catch(e){}};
+/* our own ask first: on open, and once more after one finished game if they said Not now */
+const AK="bl.pushAsk";const get=()=>{try{return localStorage.getItem(AK)||""}catch(e){return""}},put=v=>{try{localStorage.setItem(AK,v)}catch(e){}};
+const busy=()=>document.getElementById("ov-wn")||document.getElementById("ov-special")||document.getElementById("ov-push")||document.querySelector(".bls-ov,#ov-joinask,.ch-full,.ch-sheet")||[...document.querySelectorAll(".ov")].some(o=>!o.hidden);
+const whenFree=(fn,n)=>{n=n||0;const h=document.getElementById("home");if((busy()||(h&&h.hidden))&&n<400){setTimeout(()=>whenFree(fn,n+1),1500);return}if(!busy())fn()};
+function ask(){const o=document.createElement("div");o.id="ov-push";o.style.cssText="position:fixed;inset:0;z-index:940;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,3,28,.75)";
+  o.innerHTML='<div style="width:100%;max-width:320px;text-align:center;color:#fff;border-radius:26px;padding:22px 16px;background:linear-gradient(170deg,#7a2bd6,#2a1466)"><div style="font-size:44px">\ud83d\udd14</div><div style="font-size:21px;font-weight:800;margin:6px 0">Turn on notifications</div><div data-t style="color:#D9CCFF;font-size:15px;margin-bottom:16px">Know when a friend messages or challenges you.</div><button data-y style="display:block;width:100%;font:inherit;font-weight:800;border:0;border-radius:16px;padding:13px;background:#FFD60A;color:#2a1466">Turn on</button><button data-n style="font:inherit;border:0;background:none;color:#CFC4FF;padding:12px;margin-top:4px">Not now</button></div>';
+  document.body.appendChild(o);
+  const later=()=>{put(get()==="later"?"off":"later");o.remove()};
+  o.querySelector("[data-n]").onclick=later;
+  o.querySelector("[data-y]").onclick=async()=>{try{let s=await P.checkPermissions();if(s.receive!=="granted")s=await P.requestPermissions();if(s.receive==="granted"){o.remove();await P.register();return}
+      o.querySelector("[data-t]").textContent="Notifications are blocked. Open your phone Settings \u2192 Apps \u2192 Blast League \u2192 Notifications, and turn them on.";o.querySelector("[data-y]").remove();o.querySelector("[data-n]").textContent="OK";put("later")}catch(e){o.remove()}}}
+const granted=async()=>{try{return (await P.checkPermissions()).receive==="granted"}catch(e){return true}};
+setTimeout(async()=>{await channel();if(await granted()){try{await P.register()}catch(e){}return}if(!get())whenFree(ask)},6000);
+(function hook(n){const f=window.__blAddTotal;if(!f){if(n<40)setTimeout(()=>hook(n+1),500);return}
+  window.__blAddTotal=function(){const t=()=>{try{return +localStorage.getItem("bl.total")||0}catch(e){return 0}};const before=t();const r=f.apply(this,arguments);
+    if(t()>before&&get()==="later")setTimeout(async()=>{if(!(await granted()))whenFree(ask)},1500);return r}})(0);
 let lastP="";setInterval(()=>{try{const p=(JSON.parse(localStorage.getItem("blockbuster.v2")||"{}").profile||{}).id||"";const v=localStorage.getItem("bl.push");if(p&&v&&p!==lastP){lastP=p;save(v)}}catch(e){}},15000);
 })();</script>
 <style>
