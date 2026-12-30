@@ -1763,5 +1763,22 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 setInterval(()=>{if(!document.hidden&&dirty)push()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){act="Closed the game";push(1)}});
 setTimeout(()=>push(1),7000)}catch(e){}})();</script>
+<script>
+/* "New update" pop-up for people who already have the game open */
+(function(){
+  if(!/^(www\.)?playblastleague\.com$|^bl\.test$/.test(location.hostname))return;
+  let base=null,later=false,box=null;
+  const tag=()=>fetch("index.html",{method:"HEAD",cache:"no-store"}).then(r=>r.ok?r.headers.get("etag"):null).catch(()=>null);
+  async function check(){if(box||later||document.hidden)return;const t=await tag();if(!t)return;if(!base){base=t;return}if(t===base)return;
+    const g=document.getElementById("game");if((g&&!g.hidden)||document.querySelector(".ch-full,.ch-pop"))return;
+    box=document.createElement("div");box.id="up-pop";box.style.cssText="position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(10,4,35,.7);padding:24px";
+    const b="display:block;width:100%;height:48px;border:0;border-radius:15px;margin-top:10px;font:900 17px inherit;font-family:inherit;";
+    box.innerHTML='<div style="width:100%;max-width:300px;border-radius:26px;padding:24px 18px;text-align:center;background:linear-gradient(160deg,#FFF06A,#FFB800);color:#2a1466;box-shadow:0 8px 0 #A86E00"><div style="font-size:50px">🚀</div><h3 style="margin:10px 0 6px;font-size:23px;font-weight:900">New update!</h3><p style="margin:0 0 16px;font-weight:700;font-size:14px">Blast League just got better.</p><button data-y style="'+b+'background:#2a1466;color:#fff">Update now</button><button data-n style="'+b+'background:rgba(255,255,255,.55);color:#2a1466">Later</button></div>';
+    box.querySelector("[data-n]").onclick=()=>{later=true;box.remove();box=null};
+    box.querySelector("[data-y]").onclick=async()=>{try{for(const k of await caches.keys()){const c=await caches.open(k);await c.delete("./index.html");await c.delete("./",{ignoreSearch:true})}}catch(e){}location.reload()};
+    document.body.appendChild(box)}
+  check();setInterval(check,60000);document.addEventListener("visibilitychange",check);
+})();
+</script>
 </body>
 </html>
