@@ -253,6 +253,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
   <div class="label" style="margin:4px 4px -4px">ACCOUNT</div>
   <div class="card" style="padding:6px 18px">
     <div class="srow"><span>Player ID</span><span id="sp-id" style="color:var(--muted);font-weight:600">-</span></div>
+    <div class="srow"><span>Friend ID</span><button id="sp-fid" class="notr" style="color:#29D3FF;font-weight:700">-</button></div>
     <div class="srow"><span>League</span><button id="sp-league" style="color:#29D3FF">Open</button></div>
   </div>
   <div class="label" style="margin:4px 4px -4px;color:#FF8FB8">RESET EVERYTHING</div>
@@ -831,11 +832,39 @@ function reportSheet(p,done){const r=root(),s=document.createElement("div");s.cl
 @media (prefers-reduced-motion:reduce){#ov-joinask *{animation:none!important;opacity:1!important}}`;document.head.appendChild(c)}
 const w=document.createElement("div");w.id="ov-joinask";w.innerHTML='<div class="ja-card"><button class="ja-x" data-c aria-label="Close">✕</button><div class="ja-art"><div class="ja-row a"><div class="ja-av a">🦊</div><div class="ja-bb">GG! 🔥</div></div><div class="ja-row b"><div class="ja-bb">Rematch? 😄</div><div class="ja-av b">🐼</div></div><div class="ja-row a" style="animation-delay:1.3s"><div class="ja-av a" style="visibility:hidden"></div><div class="ja-bb" style="padding:12px 14px"><span class="ja-typ"><b></b><b></b><b></b></span></div></div></div><div class="ja-t">Chat with friends</div><div class="ja-s">Join the League to send messages and photos to your friends in the game.</div><div class="ja-f" style="animation-delay:.25s"><i style="background:linear-gradient(180deg,#FF8FB8,#FF4D8D)">👋</i><div>Add friends<small>Find players and send a request</small></div></div><div class="ja-f" style="animation-delay:.35s"><i style="background:linear-gradient(180deg,#7DF0B4,#18B26A)">💬</i><div>Messages and photos<small>Chat safely with your friends</small></div></div><div class="ja-f" style="animation-delay:.45s"><i style="background:linear-gradient(180deg,#FFE45C,#F5A800)">🏆</i><div>Win free Premium<small>Top 3 every week</small></div></div><button class="ja-go" data-j>Join the League</button><button class="ja-no" data-c>Not now</button></div>';document.body.appendChild(w);try{va&&va(15)}catch(e){}
 const close=()=>{w.classList.add("out");setTimeout(()=>w.remove(),190)};w.querySelectorAll("[data-c]").forEach(b=>b.onclick=close);w.onclick=e=>{if(e.target===w)close()};w.querySelector("[data-j]").onclick=()=>{w.remove();try{document.getElementById("h-league").click();setTimeout(()=>{const c=document.getElementById("lg-cta");if(c&&!c.hidden)c.click()},60)}catch(e){}}}
+/* ---------- friend ID ---------- */
+(function(){const c=document.createElement("style");c.textContent='.bls-fs{margin-top:12px;padding:12px;border-radius:18px;background:rgba(255,255,255,.08);flex:none}.bls-fsl{font-weight:700;font-size:14px;margin-bottom:8px}.bls-fs form{display:flex;gap:8px;margin:0}.bls-fs input{flex:1;min-width:0;font:700 17px inherit;font-family:inherit;color:#fff;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 12px;outline:none;-webkit-user-select:text;user-select:text}.bls-fs input:focus{border-color:#29D3FF}.bls-fs form button{flex:none;font:700 15px inherit;font-family:inherit;border:0;border-radius:14px;padding:0 18px;background:#29D3FF;color:#14093a}.bls-fres{display:flex;align-items:center;gap:10px;margin-top:10px}.bls-fs .bls-fres button{flex:none;font-family:inherit;font-weight:700;font-size:14px;border:0;border-radius:12px;padding:10px 12px;background:#2EE59D;color:#0d3b2a}.bls-fs .bls-fres button:disabled{background:rgba(255,255,255,.16);color:#fff}.bls-fno{margin-top:10px;font-size:14px;color:#CFC4FF}.bls-myid{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:14px;color:#CFC4FF;flex:none}.bls-myid b{color:#fff;-webkit-user-select:text;user-select:text}.bls-ov .bls-myid button{font-family:inherit;font-weight:700;border:0;border-radius:10px;padding:6px 12px;background:rgba(255,255,255,.16);color:#fff}';document.head.appendChild(c)})();
+async function myCode(m){const k="bl.fcode."+m.id;let c=null;try{c=localStorage.getItem(k)}catch(e){}if(c)return c;c=await rpc("my_code",{p_id:m.id,p_token:m.token});try{c&&localStorage.setItem(k,c)}catch(e){}return c}
+function copyText(v){const old=()=>{const a=document.createElement("textarea");a.value=v;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"Friend ID copied":"Your Friend ID is "+v)};try{navigator.clipboard.writeText(v).then(()=>toast("Friend ID copied"),old)}catch(e){old()}}
+function friendSearch(d,m){const inp=d.querySelector("[data-fi]"),R=d.querySelector("[data-fr]"),mc=d.querySelector("[data-mc]");let mine=null,run=0;
+  myCode(m).then(c=>{mine=c;mc.textContent=c||"-"}).catch(()=>{mc.textContent="-"});
+  d.querySelector("[data-cp]").onclick=()=>{mine&&copyText(mine)};
+  const note=t=>{R.innerHTML='<div class="bls-fno">'+esc(t)+"</div>"};
+  inp.oninput=()=>{if(!inp.value){run++;R.innerHTML=""}};
+  d.querySelector("[data-fs]").onsubmit=async ev=>{ev.preventDefault();inp.blur();const n=inp.value.replace(/\D/g,""),my=++run;
+    if(n.length!==6)return note("Type the 6 numbers of the Friend ID");
+    note("Searching...");
+    try{const f=await rpc("find_player",{p_id:m.id,p_token:m.token,p_code:n});if(my!==run)return;
+      if(!f)return note("No player found with this ID");
+      const p=f.me?null:await rpc("player_profile",{p_id:m.id,p_token:m.token,p_target:f.pid});if(my!==run)return;
+      const state=f.me?"me":p.friend;
+      const label={me:"This is you",none:"Add friend",sent:"Request sent",received:"Accept",friends:"Friends ✓"}[state]||"Add friend";
+      const off=state==="me"||state==="sent"||state==="friends";
+      R.innerHTML='<div class="bls-fres">'+av(f,44)+'<div style="flex:1;min-width:0" data-o><div class="bls-nm">'+esc(f.name)+" "+flag(f.country)+'</div><div class="bls-mut">'+esc(f.country||"")+" · Level "+Number(f.level||1)+'</div></div><button data-add'+(off?" disabled":"")+'>'+label+"</button></div>";
+      R.querySelector("[data-o]").onclick=()=>openProfile(f.pid);
+      const b=R.querySelector("[data-add]");b.onclick=async()=>{b.disabled=true;try{const r=await rpc("friend_request",{p_id:m.id,p_token:m.token,p_target:f.pid});b.textContent=r==="friends"?"Friends ✓":"Request sent";sfx("gift");toast(r==="friends"?"You are now friends!":"Friend request sent");r==="friends"&&d._reload&&d._reload()}catch(x){toast(em(x));b.disabled=false}};
+    }catch(x){if(my===run)note(em(x))}}}
+/* settings row */
+(function(){const b=document.getElementById("sp-fid");if(!b||!window.IntersectionObserver)return;let code=null;
+  new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting))return;const m=me();if(!m){code=null;b.textContent="Join League";return}try{code=await myCode(m);b.textContent=code+"  ⧉"}catch(e){code=null;b.textContent="-"}}).observe(b);
+  b.onclick=()=>{if(!me())return joinAsk();code&&copyText(code)}})();
+
 /* ---------- inbox ---------- */
 let inboxEl=null;
 async function openInbox(tab){const m=me();
   if(!m){joinAsk();return}
-  const d=inboxEl=screen('<div class="bls-top"><button class="bls-back" data-x>'+ICON_BACK+'</button><div class="bls-title" style="flex:1">INBOX</div><button class="bls-fl" data-im aria-label="Inbox options"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div><div class="bls-tabs"><button data-t="chats">💬 Messages</button><button data-t="req">👋 Requests <span class="bls-n" hidden></span></button></div><div class="bls-scroll" data-l><div class="bls-empty">Loading...</div></div><div class="bls-note">Accept a request to chat and share photos</div>');
+  const d=inboxEl=screen('<div class="bls-top"><button class="bls-back" data-x>'+ICON_BACK+'</button><div class="bls-title" style="flex:1">INBOX</div><button class="bls-fl" data-im aria-label="Inbox options"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div><div class="bls-fs"><div class="bls-fsl">Find a friend by ID</div><form data-fs><input data-fi class="notr" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="BL-000000" aria-label="Friend ID"><button>Search</button></form><div data-fr></div></div><div class="bls-tabs"><button data-t="chats">💬 Messages</button><button data-t="req">👋 Requests <span class="bls-n" hidden></span></button></div><div class="bls-scroll" data-l><div class="bls-empty">Loading...</div></div><div class="bls-myid"><span>Your Friend ID <b class="notr" data-mc>...</b></span><button data-cp>Copy</button></div><div class="bls-note">Accept a request to chat and share photos</div>');
+  friendSearch(d,m);
   d.querySelector("[data-x]").onclick=()=>{d.remove();inboxEl=null;badge()};
   let cur=tab||"chats",data=null;
   const draw=()=>{d.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===cur));const n=d.querySelector(".bls-n");n.hidden=!data.requests.length;n.textContent=data.requests.length;
