@@ -667,7 +667,7 @@ html.cg #h-plan,html.cg .prz,html.cg #br-pro,html.cg .cg-hide{display:none!impor
 .bls-link{color:#CFC4FF;font-size:13px;padding:8px 10px}
 .bls-chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 2px;min-height:0}
 .bls-m{max-width:78%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.35;word-wrap:break-word;white-space:pre-wrap}
-.bls-m.in{background:rgba(255,255,255,.14);align-self:flex-start;border-bottom-left-radius:6px}
+.bls-chat>*{flex-shrink:0}.bls-m.in{background:rgba(255,255,255,.14);align-self:flex-start;border-bottom-left-radius:6px}
 .bls-m.out{background:linear-gradient(135deg,#B57BFF,#7B3DE0);align-self:flex-end;border-bottom-right-radius:6px;box-shadow:0 4px 12px rgba(123,61,224,.4)}
 .bls-m.pic{padding:5px}.bls-m.pic img{display:block;max-width:200px;max-height:260px;border-radius:15px}
 .bls-tm{font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
@@ -775,13 +775,13 @@ async function openProfile(pid){const m=me();
   d.querySelector("[data-x]").onclick=()=>d.remove();
   if(p.me)return;
   d.querySelector("[data-rp]").onclick=()=>reportSheet(p,()=>{d.remove();refreshLeague()});
-  d.querySelector("[data-like]").onclick=async e=>{if(!me())return toast("Join the League first");e.currentTarget.disabled=true;
-    try{const r=await rpc("like_photo",{p_id:me().id,p_token:me().token,p_target:p.pid});p.liked=r.liked;p.likes=r.likes;if(r.liked)sfx("place");draw()}catch(x){toast(em(x));e.currentTarget.disabled=false}};
-  d.querySelector("[data-add]").onclick=async e=>{const m=me();if(!m)return toast("Join the League first");
-    if(p.friend==="friends"){if(!confirmTap(e.currentTarget,"Tap again to unfriend"))return;try{await rpc("friend_remove",{p_id:m.id,p_token:m.token,p_other:p.pid});p.friend="none";draw()}catch(x){toast(em(x))}return}
-    if(p.friend==="sent")return;e.currentTarget.disabled=true;
+  d.querySelector("[data-like]").onclick=async e=>{const _btn=e.currentTarget;if(!me())return toast("Join the League first");_btn.disabled=true;
+    try{const r=await rpc("like_photo",{p_id:me().id,p_token:me().token,p_target:p.pid});p.liked=r.liked;p.likes=r.likes;if(r.liked)sfx("place");draw()}catch(x){toast(em(x));_btn.disabled=false}};
+  d.querySelector("[data-add]").onclick=async e=>{const _btn=e.currentTarget;const m=me();if(!m)return toast("Join the League first");
+    if(p.friend==="friends"){if(!confirmTap(_btn,"Tap again to unfriend"))return;try{await rpc("friend_remove",{p_id:m.id,p_token:m.token,p_other:p.pid});p.friend="none";draw()}catch(x){toast(em(x))}return}
+    if(p.friend==="sent")return;_btn.disabled=true;
     try{if(p.friend==="received"){await rpc("friend_respond",{p_id:m.id,p_token:m.token,p_from:p.pid,p_accept:true});p.friend="friends";toast("You are now friends!")}
-      else{p.friend=await rpc("friend_request",{p_id:m.id,p_token:m.token,p_target:p.pid});toast(p.friend==="friends"?"You are now friends!":"Friend request sent")}draw();badge()}catch(x){toast(em(x));e.currentTarget.disabled=false}};
+      else{p.friend=await rpc("friend_request",{p_id:m.id,p_token:m.token,p_target:p.pid});toast(p.friend==="friends"?"You are now friends!":"Friend request sent")}draw();badge()}catch(x){toast(em(x));_btn.disabled=false}};
   d.querySelector("[data-msg]").onclick=()=>{if(!me())return joinAsk();openChat({pid:p.pid,name:p.name,country:p.country,thumb:p.photo,friend:p.friend==="friends",online:p.online})}};
   draw()}
 function confirmTap(b,t){if(b.dataset.arm){b.dataset.arm="";return true}const o=b.innerHTML;b.dataset.arm="1";b.textContent=t;setTimeout(()=>{if(b.dataset.arm){b.dataset.arm="";b.innerHTML=o}},3000);return false}
@@ -1072,7 +1072,7 @@ async function chSend(o,after){const m=me();if(!m)return joinAsk();
   const S=chSheet('<div style="text-align:center;font-size:23px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Challenge '+esc(o.name)+'</div><div class="ch-pair"><div class="p">'+chAv({name:m.name,thumb:st().photo},64)+'<span class="ch-tc" data-mt>🏆 …</span></div><div class="ch-x">VS</div><div class="p">'+chAv({name:o.name,thumb:o.thumb||o.photo,side:"op"},64)+'<span class="ch-tc" data-ot>🏆 …</span></div></div><div class="ch-rules"><div>📱 Each plays on own phone · live score</div><div>💥 Board full = out · last one standing wins</div><div>🏆 Winner gets +1 trophy</div></div><button class="ch-go" data-go>Send challenge '+CHI.card+'</button>');
   rpc("player_profile",{p_id:m.id,p_token:m.token,p_target:m.id}).then(p=>{S.sh.querySelector("[data-mt]").textContent="🏆 "+(p.trophies||0)}).catch(()=>{});
   rpc("player_profile",{p_id:m.id,p_token:m.token,p_target:o.pid}).then(p=>{S.sh.querySelector("[data-ot]").textContent="🏆 "+(p.trophies||0)}).catch(()=>{});
-  S.sh.querySelector("[data-go]").onclick=async e=>{e.currentTarget.disabled=true;try{const cr=await rpc("ch_create",{p_id:m.id,p_token:m.token,p_other:o.pid});cr&&cr.id&&pushNotify({kind:"challenge",ch:cr.id});S.close();sfx("tap");after&&after()}catch(x){toast(chErr(x));e.currentTarget.disabled=false}}}
+  S.sh.querySelector("[data-go]").onclick=async e=>{const _btn=e.currentTarget;_btn.disabled=true;try{const cr=await rpc("ch_create",{p_id:m.id,p_token:m.token,p_other:o.pid});cr&&cr.id&&pushNotify({kind:"challenge",ch:cr.id});S.close();sfx("tap");after&&after()}catch(x){toast(chErr(x));_btn.disabled=false}}}
 // render a challenge card inside chat
 function chCard(e,kind,id,o,refresh){const m=me();e.dataset.ch=id;e._chk=kind;e._cho=o;e.className="bls-m ch-card "+(e.classList.contains("out")?"out":"in");e.innerHTML='<div class="h"><span class="ic w">'+CHI.card+'</span><b>Challenge</b></div><div class="s">Loading…</div>';
   const draw=c=>{chCache[id]=c;const op=esc(c.op.name);let h,s,f="",cls="";
@@ -1085,7 +1085,7 @@ function chCard(e,kind,id,o,refresh){const m=me();e.dataset.ch=id;e._chk=kind;e.
     const icon=kind==="chr"||c.status==="done"?(c.won?"🏆":"🎮"):CHI.card;
     e.innerHTML='<div class="h"><span class="ic'+(c.status==="pending"?" w":"")+'">'+icon+"</span><b>"+h+'</b></div><div class="s">'+s+"</div>"+f;
     const q=x=>e.querySelector(x);
-    q("[data-ok]")&&(q("[data-ok]").onclick=async ev=>{ev.currentTarget.disabled=true;try{const r=await rpc("ch_answer",{p_id:m.id,p_token:m.token,p_ch:id,p_accept:true});draw(r);chStart(r)}catch(x){toast(chErr(x));refresh&&refresh()}});
+    q("[data-ok]")&&(q("[data-ok]").onclick=async ev=>{const _btn=ev.currentTarget;_btn.disabled=true;try{const r=await rpc("ch_answer",{p_id:m.id,p_token:m.token,p_ch:id,p_accept:true});draw(r);chStart(r)}catch(x){toast(chErr(x));refresh&&refresh()}});
     q("[data-no]")&&(q("[data-no]").onclick=()=>{toast("You can accept it later")});
     q("[data-join]")&&(q("[data-join]").onclick=async()=>{try{chStart(await rpc("ch_get",{p_id:m.id,p_token:m.token,p_ch:id}))}catch(x){toast(chErr(x))}});
     q("[data-re]")&&(q("[data-re]").onclick=()=>chSend(o,refresh));
