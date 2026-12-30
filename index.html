@@ -957,7 +957,7 @@ function chLast(t){const m=CHRE.exec(t||"");return m?(m[1]==="chr"?"🏆 Challen
 .ch-card .f{display:flex;gap:8px;padding:10px 12px 12px;background:rgba(255,255,255,.28)}
 .ch-card .f button{flex:1;height:42px;border-radius:13px;font-weight:900;font-size:16px;color:#2a1466;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .ch-card .f button.g{background:rgba(255,255,255,.45)}
-.ch-card .wt{flex:1;text-align:center;font-weight:800;font-size:14px;padding:10px 0}
+.ch-pop{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(10,4,35,.7);padding:24px}.ch-pop>div{width:100%;max-width:300px;border-radius:26px;padding:22px 16px;text-align:center;background:linear-gradient(160deg,#FF6FA5,#FF9F1C);color:#2a1466;box-shadow:0 8px 0 #B3456C}.ch-pop i{display:flex;justify-content:center;font-style:normal;font-size:44px}.ch-pop i svg{width:52px;height:52px}.ch-pop h3{margin:10px 0 6px;font-size:22px;font-weight:900;overflow-wrap:anywhere}.ch-pop p{margin:0 0 14px;font-weight:700;font-size:14px}.ch-pop button{display:block;width:100%;height:48px;border-radius:15px;margin-top:10px;font-size:17px;font-weight:900;color:#2a1466;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}.ch-pop button.g{background:rgba(255,255,255,.45)}.ch-card .wt{flex:1;text-align:center;font-weight:800;font-size:14px;padding:10px 0}
 .ch-dots{display:inline-flex;gap:3px;margin-left:4px}.ch-dots i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:chD 1s infinite}.ch-dots i:nth-child(2){animation-delay:.15s}.ch-dots i:nth-child(3){animation-delay:.3s}
 @keyframes chD{0%,100%{opacity:.25}50%{opacity:1;transform:translateY(-3px)}}
 .ch-shbg{position:fixed;inset:0;z-index:700;background:rgba(5,2,20,.6);animation:chFade .25s}
@@ -1072,12 +1072,14 @@ async function chSend(o,after){const m=me();if(!m)return joinAsk();
   const S=chSheet('<div style="text-align:center;font-size:23px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Challenge '+esc(o.name)+'</div><div class="ch-pair"><div class="p">'+chAv({name:m.name,thumb:st().photo},64)+'<span class="ch-tc" data-mt>🏆 …</span></div><div class="ch-x">VS</div><div class="p">'+chAv({name:o.name,thumb:o.thumb||o.photo,side:"op"},64)+'<span class="ch-tc" data-ot>🏆 …</span></div></div><div class="ch-rules"><div>📱 Each plays on own phone · live score</div><div>💥 Board full = out · last one standing wins</div><div>🏆 Winner gets +1 trophy</div></div><button class="ch-go" data-go>Send challenge '+CHI.card+'</button>');
   rpc("player_profile",{p_id:m.id,p_token:m.token,p_target:m.id}).then(p=>{S.sh.querySelector("[data-mt]").textContent="🏆 "+(p.trophies||0)}).catch(()=>{});
   rpc("player_profile",{p_id:m.id,p_token:m.token,p_target:o.pid}).then(p=>{S.sh.querySelector("[data-ot]").textContent="🏆 "+(p.trophies||0)}).catch(()=>{});
-  S.sh.querySelector("[data-go]").onclick=async e=>{const _btn=e.currentTarget;_btn.disabled=true;try{const cr=await rpc("ch_create",{p_id:m.id,p_token:m.token,p_other:o.pid});cr&&cr.id&&pushNotify({kind:"challenge",ch:cr.id});S.close();sfx("tap");after&&after()}catch(x){toast(chErr(x));_btn.disabled=false}}}
+  S.sh.querySelector("[data-go]").onclick=async e=>{const _btn=e.currentTarget;_btn.disabled=true;try{const cr=await rpc("ch_create",{p_id:m.id,p_token:m.token,p_other:o.pid});cr&&cr.id&&pushNotify({kind:"challenge",ch:cr.id});S.close();sfx("tap");after&&after();cr&&cr.id&&chPop(cr,"sent")}catch(x){toast(chErr(x));_btn.disabled=false}}}
 // render a challenge card inside chat
 function chCard(e,kind,id,o,refresh){const m=me();e.dataset.ch=id;e._chk=kind;e._cho=o;e.className="bls-m ch-card "+(e.classList.contains("out")?"out":"in");e.innerHTML='<div class="h"><span class="ic w">'+CHI.card+'</span><b>Challenge</b></div><div class="s">Loading…</div>';
   const draw=c=>{chCache[id]=c;const op=esc(c.op.name);let h,s,f="",cls="";
     if(kind==="chr"||c.status==="done"){if(kind==="ch"){h=c.won?"You won!":op+" won";s="Challenge finished";cls=c.won?"gold":"grey"}else{h=c.won?"You won the challenge!":op+" won the challenge";s=(c.won?c.my_score:c.op_score).toLocaleString()+" vs "+(c.won?c.op_score:c.my_score).toLocaleString()+(c.reason==="left"?" · "+(c.won?op+" left":"you left"):"")+(c.won?" · +1 trophy":"");cls=c.won?"gold":"grey";f='<div class="f"><button data-re>'+CHI.card+" Rematch</button></div>"}}
-    else if(c.status==="pending"){if(c.from_me){h="Challenge!";s="Winner gets +1 🏆";f='<div class="f"><div class="wt">Waiting for '+op+'<span class="ch-dots"><i></i><i></i><i></i></span></div></div>'}else{h=op+" challenged you!";s="Winner gets +1 🏆";f='<div class="f"><button data-ok>Accept</button><button class="g" data-no>Later</button></div>'}}
+    else if(c.status==="pending"){if(c.from_me){h="Challenge!";s="Waiting for "+op+"…";f='<div class="f"><button class="g" data-cx>Cancel challenge</button></div>'}else{h=op+" challenged you!";s="Winner gets +1 🏆";f='<div class="f"><button data-ok>Accept</button><button class="g" data-no>Decline</button></div>'}}
+    else if(c.status==="accepted"){if(c.from_me){h=op+" accepted!";s="Ready to play?";f='<div class="f"><button data-en>Enter match</button><button class="g" data-cx>Decline</button></div>'}else{h="You accepted";s="Waiting for "+op+" to enter. Stay in the game.";f='<div class="f"><button class="g" data-cx>Cancel</button></div>'}}
+    else if(c.status==="cancelled"){h="Challenge cancelled";s="Challenge closed";cls="grey"}
     else if(c.status==="active"){h="Match in progress";s="You vs "+op;f=CH&&CH.id===c.id?"":'<div class="f"><button data-join>Join match</button></div>'}
     else if(c.status==="declined"){h=c.from_me?op+" said no this time":"You said no";s="Challenge closed";cls="grey"}
     else{h="Challenge expired";s="Nobody played this one";cls="grey"}
@@ -1085,14 +1087,39 @@ function chCard(e,kind,id,o,refresh){const m=me();e.dataset.ch=id;e._chk=kind;e.
     const icon=kind==="chr"||c.status==="done"?(c.won?"🏆":"🎮"):CHI.card;
     e.innerHTML='<div class="h"><span class="ic'+(c.status==="pending"?" w":"")+'">'+icon+"</span><b>"+h+'</b></div><div class="s">'+s+"</div>"+f;
     const q=x=>e.querySelector(x);
-    q("[data-ok]")&&(q("[data-ok]").onclick=async ev=>{const _btn=ev.currentTarget;_btn.disabled=true;try{const r=await rpc("ch_answer",{p_id:m.id,p_token:m.token,p_ch:id,p_accept:true});draw(r);chStart(r)}catch(x){toast(chErr(x));refresh&&refresh()}});
-    q("[data-no]")&&(q("[data-no]").onclick=()=>{toast("You can accept it later")});
+    q("[data-ok]")&&(q("[data-ok]").onclick=async ev=>{const _btn=ev.currentTarget;_btn.disabled=true;try{draw(await chDo("ch_ok",id))}catch(x){toast(chErr(x));refresh&&refresh()}});
+    q("[data-no]")&&(q("[data-no]").onclick=async()=>{try{draw(await chDo("ch_answer",id,{p_accept:false}))}catch(x){toast(chErr(x));refresh&&refresh()}});
+    q("[data-en]")&&(q("[data-en]").onclick=async()=>{try{const r=await chDo("ch_enter",id);draw(r);chGo(r)}catch(x){toast(chMsg(x,c));refresh&&refresh()}});
+    q("[data-cx]")&&(q("[data-cx]").onclick=async()=>{try{draw(await chDo("ch_cancel",id))}catch(x){toast(chErr(x));refresh&&refresh()}});
     q("[data-join]")&&(q("[data-join]").onclick=async()=>{try{chStart(await rpc("ch_get",{p_id:m.id,p_token:m.token,p_ch:id}))}catch(x){toast(chErr(x))}});
     q("[data-re]")&&(q("[data-re]").onclick=()=>chSend(o,refresh));
-    if(c.status==="pending"&&c.from_me&&!e._poll){e._poll=setInterval(async()=>{if(!e.isConnected)return clearInterval(e._poll);try{const r=await rpc("ch_get",{p_id:m.id,p_token:m.token,p_ch:id});if(r.status!=="pending"){clearInterval(e._poll);e._poll=null;draw(r);if(r.status==="active")chStart(r)}}catch(x){}},2000)}
-    if(c.status==="pending"&&!c.from_me&&!e._poll2){e._poll2=setInterval(async()=>{if(!e.isConnected)return clearInterval(e._poll2);try{const r=await rpc("ch_get",{p_id:m.id,p_token:m.token,p_ch:id});if(r.status!=="pending"){clearInterval(e._poll2);draw(r)}}catch(x){}},6000)}};
+    if((c.status==="pending"||c.status==="accepted")&&!e._poll){e._poll=setInterval(async()=>{if(!e.isConnected)return clearInterval(e._poll);try{const r=await rpc("ch_get",{p_id:m.id,p_token:m.token,p_ch:id});if(r.status!==chCache[id].status){clearInterval(e._poll);e._poll=null;draw(r);if(r.status==="active")chGo(r)}}catch(x){}},3000)}};
   if(chCache[id]&&chCache[id].status==="done")draw(chCache[id]);
   rpc("ch_get",{p_id:m.id,p_token:m.token,p_ch:id}).then(draw).catch(()=>{e.querySelector(".s").textContent="Challenge not available"})}
+// challenge pop-ups on any screen
+const chStarted=new Set(),chShown=new Set();let chBox=null;
+function chDo(fn,id,extra){const m=me();return rpc(fn,Object.assign({p_id:m.id,p_token:m.token,p_ch:id},extra||{}))}
+function chMsg(x,c){return String(x&&x.message||"").indexOf("op_away")>=0?c.op.name+" is not in the game right now":chErr(x)}
+function chGo(r){if(r.status!=="active"||CH||chStarted.has(r.id))return;chStarted.add(r.id);chClose();chStart(r)}
+function chClose(){if(chBox){chBox.remove();chBox=null}}
+function chPop(c,kind){chClose();const op=esc(c.op.name);chShown.add(c.id+kind);
+  const T={got:[op+" challenged you!","Winner gets +1 🏆","Accept","Decline"],sent:["Waiting for "+op+"…","You can cancel or keep waiting","Keep waiting","Cancel challenge"],ready:[op+" accepted!","Ready to play?","Enter match","Decline"]}[kind];
+  const d=chBox=document.createElement("div");d.className="ch-pop";d.dataset.id=c.id;d.dataset.kind=kind;
+  d.innerHTML='<div><i>'+CHI.card+'</i><h3>'+T[0]+'</h3><p>'+T[1]+'</p><button data-y>'+T[2]+'</button><button class="g" data-n>'+T[3]+'</button></div>';
+  const act=(sel,fn)=>{d.querySelector(sel).onclick=async ev=>{const _btn=ev.currentTarget;_btn.disabled=true;try{await fn()}catch(x){toast(chMsg(x,c));_btn.disabled=false;if(String(x.message).indexOf("not_pending")>=0)chClose()}}};
+  act("[data-y]",async()=>{if(kind==="got"){await chDo("ch_ok",c.id);chClose();toast("Waiting for "+c.op.name+" to enter. Stay in the game.")}else if(kind==="ready"){const r=await chDo("ch_enter",c.id);chGo(r)}else chClose()});
+  act("[data-n]",async()=>{if(kind==="got")await chDo("ch_answer",c.id,{p_accept:false});else await chDo("ch_cancel",c.id);chClose();sfx("tap")});
+  document.body.appendChild(d);sfx("gift")}
+let chBusy=false;
+async function chWatch(){const m=me();if(!m||CH||chBusy||document.hidden)return;chBusy=true;
+  try{const list=await rpc("ch_waiting",{p_id:m.id,p_token:m.token})||[];
+    if(chBox){const k=chBox.dataset.kind,x=list.find(r=>r.id===chBox.dataset.id);
+      if(k==="sent"){const r=x||await chDo("ch_get",chBox.dataset.id);if(r.status==="accepted")chPop(r,"ready");else if(r.status!=="pending"){if(r.status==="declined")toast(r.op.name+" said no this time");chClose()}}
+      else if(!x||x.status!==(k==="got"?"pending":"accepted"))chClose()}
+    const go=list.find(r=>r.status==="active");if(go)chGo(go);
+    if(!chBox&&!CH){const r=list.find(r=>r.status==="accepted"&&r.from_me&&!chShown.has(r.id+"ready"))||list.find(r=>r.status==="pending"&&!r.from_me&&!chShown.has(r.id+"got"));if(r)chPop(r,r.from_me?"ready":"got")}
+  }catch(x){}finally{chBusy=false}}
+setInterval(chWatch,4000);setTimeout(chWatch,2500);
 function chConfetti(n,cols){for(let k=0;k<n;k++){const c=document.createElement("div");c.className="ch-cf";c.style.left=Math.random()*innerWidth+"px";c.style.background=cols[k%cols.length];c.animate([{transform:"translateY(0) rotate(0)"},{transform:"translateY("+(innerHeight+60)+"px) rotate("+Math.random()*900+"deg)"}],{duration:1800+Math.random()*1600,delay:Math.random()*900,fill:"forwards"});document.body.appendChild(c);setTimeout(()=>c.remove(),4300)}}
 function chFrame(id){return id?'<img class="frm" alt="" src="frames/'+esc(id)+'.webp">':""}
 // ---- the match
