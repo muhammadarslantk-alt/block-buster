@@ -1,6 +1,6 @@
 // Blast League offline support: keeps the game on the phone after the first visit.
 const CACHE = 'blast-league-v2';
-const CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './privacy.html', './terms.html', './ads-policy.html'];
+const CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './privacy.html', './terms.html', './contact.html', './ads-policy.html'];
 const SKIP = /supabase\.co|ziina\.com|playgama|crazygames|googlesyndication|doubleclick/;
 
 self.addEventListener('install', e => {
